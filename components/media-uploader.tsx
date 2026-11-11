@@ -13,6 +13,7 @@ import {
   Loader2,
   RefreshCw,
   FolderOpen,
+  Link2,
 } from "lucide-react";
 
 interface MediaUploaderProps {
@@ -32,8 +33,10 @@ export function MediaUploader({
   label = "Upload Image",
   acceptVideo = false,
   required = false,
-  helperText = "Direct file upload. JPG, PNG, WebP up to 10MB.",
+  helperText = "Direct file upload. JPG, PNG, WebP or Video up to 50MB.",
 }: MediaUploaderProps) {
+  const [mode, setMode] = React.useState<"file" | "url">("file");
+  const [manualUrl, setManualUrl] = React.useState("");
   const [isUploading, setIsUploading] = React.useState(false);
   const [uploadProgress, setUploadProgress] = React.useState<number | null>(null);
   const [localPreview, setLocalPreview] = React.useState<string | null>(null);
@@ -46,37 +49,158 @@ export function MediaUploader({
     return /\.(mp4|webm|mov|m4v)(\?.*)?$/i.test(url) || url.includes("/video/upload/");
   };
 
+  // Direct signed upload to Cloudinary (bypasses Vercel 4.5MB serverless limits)
   const handleUpload = async (file: File) => {
-    // 1. Instant local preview
+    const isVideo = file.type.startsWith("video/") || /\.(mp4|webm|mov|m4v)$/i.test(file.name);
+    
+    // 1. Instant local blob preview
     const previewUrl = URL.createObjectURL(file);
     setLocalPreview(previewUrl);
     setIsUploading(true);
-    setUploadProgress(15);
+    setUploadProgress(5);
     setError(null);
 
-    const formData = new FormData();
-    formData.append("file", file);
-    formData.append("folder", folder);
-
     try {
-      setUploadProgress(40);
-      const res = await fetch("/api/admin/upload", {
+      // 2. Request a secure signature from the backend
+      const signRes = await fetch("/api/admin/cloudinary-sign", {
         method: "POST",
-        body: formData,
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          folder,
+          resourceType: isVideo ? "video" : "image",
+        }),
       });
 
-      setUploadProgress(85);
-      const data = await res.json();
-      if (!res.ok) {
-        throw new Error(data.error || "Upload failed");
+      if (!signRes.ok) {
+        const signErrText = await signRes.text();
+        let signErrMsg = "Failed to obtain upload signature";
+        try {
+          const signErrJson = JSON.parse(signErrText);
+          signErrMsg = signErrJson.error || signErrMsg;
+        } catch {}
+        throw new Error(signErrMsg);
       }
 
-      setUploadProgress(100);
-      onChange(data.url);
-      setLocalPreview(null);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Failed to upload file");
-      setLocalPreview(null);
+      const signData = await signRes.json();
+      setUploadProgress(15);
+
+      // 3. Perform Direct Upload to Cloudinary using XMLHttpRequest for accurate progress
+      await new Promise<void>((resolve, reject) => {
+        const xhr = new XMLHttpRequest();
+        const uploadUrl = `https://api.cloudinary.com/v1_1/${signData.cloudName}/auto/upload`;
+
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("api_key", String(signData.apiKey));
+        formData.append("timestamp", String(signData.timestamp));
+        formData.append("signature", String(signData.signature));
+        formData.append("folder", String(signData.folder));
+
+        xhr.open("POST", uploadUrl);
+
+        xhr.upload.onprogress = (e) => {
+          if (e.lengthComputable) {
+            const pct = Math.round(15 + (e.loaded / e.total) * 80);
+            setUploadProgress(Math.min(pct, 95));
+          }
+        };
+
+        xhr.onload = async () => {
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              const resData = JSON.parse(xhr.responseText);
+              const secureUrl = resData.secure_url;
+              if (!secureUrl) {
+                throw new Error("Missing secure_url in Cloudinary response");
+              }
+
+              setUploadProgress(100);
+              onChange(secureUrl);
+              setLocalPreview(null);
+
+              // 4. Non-blocking audit record log
+              fetch("/api/admin/upload/record", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  url: secureUrl,
+                  publicId: resData.public_id,
+                  fileName: file.name,
+                  resourceType: resData.resource_type || (isVideo ? "video" : "image"),
+                  bytes: resData.bytes || file.size,
+                  format: resData.format || "",
+                  folder: signData.folder,
+                }),
+              }).catch((e) => console.warn("Audit record ping skipped:", e));
+
+              resolve();
+            } catch (parseErr) {
+              reject(new Error("Cloudinary response parsing failed"));
+            }
+          } else {
+            let errMsg = `Upload error (status ${xhr.status})`;
+            try {
+              const errJson = JSON.parse(xhr.responseText);
+              errMsg = errJson.error?.message || errMsg;
+            } catch {}
+            reject(new Error(errMsg));
+          }
+        };
+
+        xhr.onerror = () => {
+          reject(new Error("Network connection error during direct upload"));
+        };
+
+        xhr.send(formData);
+      });
+    } catch (directErr: unknown) {
+      console.warn("Direct Cloudinary upload failed, attempting server route fallback...", directErr);
+
+      // Safe fallback via /api/admin/upload
+      try {
+        const fbFormData = new FormData();
+        fbFormData.append("file", file);
+        fbFormData.append("folder", folder);
+
+        const fbRes = await fetch("/api/admin/upload", {
+          method: "POST",
+          body: fbFormData,
+        });
+
+        const rawText = await fbRes.text();
+        let fbData: any = null;
+        try {
+          fbData = JSON.parse(rawText);
+        } catch {
+          if (
+            fbRes.status === 413 ||
+            rawText.includes("Request Entity Too Large") ||
+            rawText.includes("413")
+          ) {
+            throw new Error(
+              `File is too large (${(file.size / (1024 * 1024)).toFixed(1)}MB) for the server limit. Please use a smaller file or paste direct link.`
+            );
+          }
+          throw new Error(`Upload server error (${fbRes.status})`);
+        }
+
+        if (!fbRes.ok) {
+          throw new Error(fbData?.error || "Upload failed");
+        }
+
+        setUploadProgress(100);
+        onChange(fbData.url);
+        setLocalPreview(null);
+      } catch (fallbackErr: unknown) {
+        const msg =
+          fallbackErr instanceof Error
+            ? fallbackErr.message
+            : directErr instanceof Error
+            ? directErr.message
+            : "Failed to upload file";
+        setError(msg);
+        setLocalPreview(null);
+      }
     } finally {
       setIsUploading(false);
       setUploadProgress(null);
@@ -88,7 +212,6 @@ export function MediaUploader({
     if (file) {
       handleUpload(file);
     }
-    // reset input so same file can be chosen if needed
     if (fileInputRef.current) {
       fileInputRef.current.value = "";
     }
@@ -121,24 +244,63 @@ export function MediaUploader({
     setTimeout(() => setCopied(false), 2000);
   };
 
+  const handleApplyManualUrl = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!manualUrl.trim()) return;
+    onChange(manualUrl.trim());
+    setManualUrl("");
+    setError(null);
+  };
+
   const activeMedia = localPreview || value;
 
   return (
-    <div className="space-y-2 text-xs">
+    <div className="space-y-2.5 text-xs">
       <div className="flex items-center justify-between">
         <label className="font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 flex items-center gap-1.5">
           <span>{label}</span>
           {required && <span className="text-red-500">*</span>}
         </label>
-        <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400">
-          Direct Device Upload
-        </span>
+
+        {/* Toggle Mode: File Upload vs URL Paste */}
+        {!activeMedia && (
+          <div className="flex items-center gap-1 p-0.5 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700">
+            <button
+              type="button"
+              onClick={() => {
+                setMode("file");
+                setError(null);
+              }}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+                mode === "file"
+                  ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-xs"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+              }`}
+            >
+              Upload File
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setMode("url");
+                setError(null);
+              }}
+              className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition ${
+                mode === "url"
+                  ? "bg-white dark:bg-slate-700 text-emerald-600 dark:text-emerald-400 shadow-xs"
+                  : "text-slate-600 dark:text-slate-400 hover:text-slate-900"
+              }`}
+            >
+              Paste URL
+            </button>
+          </div>
+        )}
       </div>
 
       {error && (
         <div className="p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/50 text-red-700 dark:text-red-300 flex items-center gap-2 animate-in fade-in">
           <AlertCircle className="w-4 h-4 shrink-0" />
-          <span className="font-medium">{error}</span>
+          <span className="font-medium text-xs leading-relaxed">{error}</span>
         </div>
       )}
 
@@ -173,9 +335,11 @@ export function MediaUploader({
                   />
                 )}
                 {isUploading && (
-                  <div className="absolute inset-0 bg-slate-950/70 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-1">
+                  <div className="absolute inset-0 bg-slate-950/75 backdrop-blur-xs flex flex-col items-center justify-center text-white gap-1 p-1">
                     <Loader2 className="w-5 h-5 animate-spin text-emerald-400" />
-                    <span className="text-[9px] font-mono font-bold">Uploading...</span>
+                    <span className="text-[9px] font-mono font-bold">
+                      {uploadProgress ? `${uploadProgress}%` : "Uploading..."}
+                    </span>
                   </div>
                 )}
               </div>
@@ -190,11 +354,11 @@ export function MediaUploader({
                     Active Media Attached
                   </span>
                 </div>
-                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium">
-                  {isVideoUrl(activeMedia) ? "High-definition video loaded" : "High-resolution photo loaded"}
+                <div className="text-[11px] text-slate-500 dark:text-slate-400 font-medium truncate">
+                  {value || (isVideoUrl(activeMedia) ? "Video asset loaded" : "Photo asset loaded")}
                 </div>
                 {uploadProgress !== null && (
-                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1 rounded-full overflow-hidden">
+                  <div className="w-full bg-slate-200 dark:bg-slate-700 h-1.5 rounded-full overflow-hidden mt-1">
                     <div
                       className="bg-emerald-500 h-full transition-all duration-300"
                       style={{ width: `${uploadProgress}%` }}
@@ -210,7 +374,7 @@ export function MediaUploader({
                   <button
                     type="button"
                     onClick={copyUrl}
-                    className="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition"
+                    className="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:white border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition"
                     title="Copy Media URL"
                   >
                     {copied ? <CheckCircle className="w-4 h-4 text-emerald-600" /> : <Copy className="w-4 h-4" />}
@@ -219,7 +383,7 @@ export function MediaUploader({
                     href={value}
                     target="_blank"
                     rel="noreferrer"
-                    className="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:text-white border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition"
+                    className="p-2 rounded-xl text-slate-600 hover:text-slate-900 dark:text-slate-300 dark:hover:white border border-slate-200 dark:border-slate-700 hover:bg-white dark:hover:bg-slate-800 transition"
                     title="Open Full Resolution"
                   >
                     <ExternalLink className="w-4 h-4" />
@@ -242,6 +406,7 @@ export function MediaUploader({
                 onClick={() => {
                   onChange("");
                   setLocalPreview(null);
+                  setError(null);
                 }}
                 disabled={isUploading}
                 className="p-2 rounded-xl text-red-500 hover:text-red-700 hover:bg-red-50 dark:hover:bg-red-950/40 border border-red-200 dark:border-red-900/60 transition"
@@ -252,8 +417,36 @@ export function MediaUploader({
             </div>
           </div>
         </div>
+      ) : mode === "url" ? (
+        /* Manual URL Paste Card */
+        <div className="p-4 rounded-2xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-3">
+          <div className="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
+            <Link2 className="w-4 h-4 text-emerald-600" />
+            <span>Paste Direct Image or Video Link</span>
+          </div>
+          <div className="flex gap-2">
+            <input
+              type="url"
+              value={manualUrl}
+              onChange={(e) => setManualUrl(e.target.value)}
+              placeholder="https://res.cloudinary.com/... or https://..."
+              className="flex-1 px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+            <button
+              type="button"
+              onClick={handleApplyManualUrl}
+              disabled={!manualUrl.trim()}
+              className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-semibold text-xs transition"
+            >
+              Apply
+            </button>
+          </div>
+          <p className="text-[11px] text-slate-500">
+            Accepts any Cloudinary URL, CDN URL, or direct HTTPS media link.
+          </p>
+        </div>
       ) : (
-        /* Pure Drag & Drop File Upload Zone */
+        /* Pure Drag & Drop Direct File Upload Zone */
         <div
           onDragEnter={handleDrag}
           onDragLeave={handleDrag}
