@@ -3,6 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { inquirySchema } from "@/lib/validations/inquiry";
 import { generateReferenceNo } from "@/lib/utils";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { sendMetaLeadCapiEvent } from "@/lib/meta-capi";
 
 export async function POST(req: NextRequest) {
   try {
@@ -89,7 +90,20 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // 3. Create Audit Log
+    // 3. Meta Conversions API Lead dispatch (non-blocking)
+    sendMetaLeadCapiEvent(req, {
+      referenceNo,
+      name,
+      email,
+      phoneOrWhatsApp,
+      country,
+      interestedCategory,
+      clientIp,
+    }).catch((capiErr) => {
+      console.warn("[Meta CAPI Lead Async Error]:", capiErr);
+    });
+
+    // 4. Create Audit Log
     await prisma.auditLog.create({
       data: {
         action: "INQUIRY_RECEIVED",

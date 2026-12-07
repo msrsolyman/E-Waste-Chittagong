@@ -95,13 +95,17 @@ function InquiryFormInner({ defaultProductSlug }: { defaultProductSlug?: string 
       }
 
       setSuccessReference(data.referenceNo);
-      trackMetaEvent("Lead", {
-        content_name: formData.interestedCategory || "General Commercial RFQ",
-        content_category: "E-Waste B2B Sourcing",
-        currency: "USD",
-        country: formData.country || "Global",
-        reference_no: data.referenceNo,
-      });
+      trackMetaEvent(
+        "Lead",
+        {
+          content_name: formData.interestedCategory || "General Commercial RFQ",
+          content_category: "E-Waste B2B Sourcing",
+          currency: "USD",
+          country: formData.country || "Global",
+          reference_no: data.referenceNo,
+        },
+        { eventID: `lead_${data.referenceNo}` }
+      );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : "An unexpected error occurred.";
       setErrorMessage(msg);
