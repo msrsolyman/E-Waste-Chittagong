@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
+import { getDefaultTenantProfile } from "@/lib/tenant";
+import { getTenantId } from "@/lib/tenant-server";
 import { v2 as cloudinary } from "cloudinary";
 
 cloudinary.config({
@@ -16,12 +18,15 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Unauthorized: Admin session required" }, { status: 401 });
     }
 
+    const tenantId = await getTenantId();
+    const rootFolder = getDefaultTenantProfile(tenantId).cloudinaryFolder;
+
     const body = await req.json().catch(() => ({}));
     const targetFolder = body.folder || "general";
     const resourceType = body.resourceType === "video" ? "video" : "image";
 
     const timestamp = Math.round(new Date().getTime() / 1000);
-    const safeFolder = `ewaste-chittagong/${String(targetFolder).replace(/[^a-zA-Z0-9_-]/g, "")}`;
+    const safeFolder = `${rootFolder}/${String(targetFolder).replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
     const apiSecret = process.env.CLOUDINARY_API_SECRET;
     const apiKey = process.env.CLOUDINARY_API_KEY;

@@ -1,18 +1,32 @@
+"use client";
+
 import { useTranslations } from "next-intl";
 import { Link } from "@/i18n/routing";
 import { BrandLogo } from "@/components/brand-logo";
+import { useTenant } from "@/components/tenant-provider";
 import { MapPin, Mail, Phone, ShieldCheck, Lock } from "lucide-react";
 
 export function SiteFooter() {
   const tNav = useTranslations("nav");
   const tFooter = useTranslations("footer");
   const tContact = useTranslations("contact");
+  const tenant = useTenant();
+  const isMst = tenant.tenantId === "mst";
   const currentYear = new Date().getFullYear();
+
+  const accentText = isMst
+    ? "hover:text-lime-700 dark:hover:text-lime-400"
+    : "hover:text-emerald-600 dark:hover:text-emerald-400";
+  const iconColor = isMst ? "text-lime-700 dark:text-lime-400" : "text-emerald-600";
 
   return (
     <footer className="relative border-t border-slate-200/80 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950 transition-colors overflow-hidden">
       {/* Subtle top tech accent line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-emerald-500/40 to-transparent" />
+      <div
+        className={`h-[2px] w-full bg-gradient-to-r from-transparent ${
+          isMst ? "via-lime-500/60" : "via-emerald-500/40"
+        } to-transparent`}
+      />
 
       {/* Subtle cyber grid background */}
       <div className="absolute inset-0 bg-grid-tech mask-radial opacity-30 pointer-events-none" />
@@ -25,8 +39,14 @@ export function SiteFooter() {
             <p className="text-sm text-slate-600 dark:text-slate-400 leading-relaxed">
               {tFooter("about")}
             </p>
-            <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border border-emerald-500/20">
-              <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400" />
+            <div
+              className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold border ${
+                isMst
+                  ? "bg-lime-500/10 dark:bg-lime-500/15 text-lime-800 dark:text-lime-300 border-lime-500/25"
+                  : "bg-emerald-500/10 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-300 border-emerald-500/20"
+              }`}
+            >
+              <ShieldCheck className={`w-3.5 h-3.5 ${iconColor}`} />
               <span>{tFooter("ethicalBadge")}</span>
             </div>
           </div>
@@ -38,50 +58,32 @@ export function SiteFooter() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link
-                  href="/about"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/about" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tNav("about")}
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/products"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/products" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tNav("products")}
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/services"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/services" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tNav("services")}
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/process"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/process" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tNav("process")}
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/gallery"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/gallery" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tNav("gallery")}
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/track"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition font-medium"
-                >
+                <Link href="/track" className={`text-slate-600 dark:text-slate-400 ${accentText} transition font-medium`}>
                   {tNav("track")}
                 </Link>
               </li>
@@ -95,32 +97,30 @@ export function SiteFooter() {
             </h4>
             <ul className="space-y-3 text-sm text-slate-600 dark:text-slate-400">
               <li className="flex items-start gap-2.5">
-                <MapPin className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
-                <span>{tContact("address")}</span>
+                <MapPin className={`w-4 h-4 ${iconColor} mt-0.5 shrink-0`} />
+                <span>{tenant.streetAddress}</span>
               </li>
               <li className="flex items-center gap-2.5">
-                <Mail className="w-4 h-4 text-emerald-600 shrink-0" />
-                <a
-                  href={`mailto:${tContact("email")}`}
-                  className="hover:text-emerald-600 dark:hover:text-emerald-400"
-                >
-                  {tContact("email")}
+                <Mail className={`w-4 h-4 ${iconColor} shrink-0`} />
+                <a href={`mailto:${tenant.officialEmail}`} className={accentText}>
+                  {tenant.officialEmail}
                 </a>
               </li>
               <li className="flex items-start gap-2.5">
-                <Phone className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+                <Phone className={`w-4 h-4 ${iconColor} mt-0.5 shrink-0`} />
                 <div className="flex flex-col">
-                  <a
-                    href="tel:+8801352328093"
-                    className="hover:text-emerald-600 dark:hover:text-emerald-400"
-                  >
-                    {tContact("phone")}
+                  <a href={`tel:${tenant.phoneRaw}`} className={accentText}>
+                    {tenant.phoneDisplay}
                   </a>
                   <a
-                    href="https://wa.me/8801352328093"
+                    href={tenant.whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="text-[11px] text-emerald-600 dark:text-emerald-400 font-semibold hover:underline mt-0.5"
+                    className={`text-[11px] font-semibold hover:underline mt-0.5 ${
+                      isMst
+                        ? "text-lime-700 dark:text-lime-400"
+                        : "text-emerald-600 dark:text-emerald-400"
+                    }`}
                   >
                     {tContact("whatsappChat")}
                   </a>
@@ -136,18 +136,12 @@ export function SiteFooter() {
             </h4>
             <ul className="space-y-2.5 text-sm">
               <li>
-                <Link
-                  href="/privacy"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/privacy" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tFooter("privacyPolicy")}
                 </Link>
               </li>
               <li>
-                <Link
-                  href="/inquiry"
-                  className="text-slate-600 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 transition"
-                >
+                <Link href="/inquiry" className={`text-slate-600 dark:text-slate-400 ${accentText} transition`}>
                   {tNav("rfq")}
                 </Link>
               </li>
@@ -166,10 +160,10 @@ export function SiteFooter() {
 
         {/* Bottom bar */}
         <div className="mt-12 pt-8 border-t border-slate-200 dark:border-slate-800/80 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500 dark:text-slate-400">
-          <p>© {currentYear} E-Waste Chittagong. {tFooter("allRights")}</p>
-          <p className="text-[11px] text-slate-400">
-            {tFooter("portLogisticsTag")}
+          <p>
+            © {currentYear} {tenant.brandName}. {tFooter("allRights")}
           </p>
+          <p className="text-[11px] text-slate-400">{tFooter("portLogisticsTag")}</p>
         </div>
       </div>
     </footer>

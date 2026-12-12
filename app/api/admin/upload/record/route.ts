@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getDefaultTenantProfile } from "@/lib/tenant";
+import { getTenantId } from "@/lib/tenant-server";
 
 export async function POST(req: NextRequest) {
   try {
@@ -16,6 +18,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Missing URL" }, { status: 400 });
     }
 
+    const tenantId = await getTenantId();
+    const rootFolder = getDefaultTenantProfile(tenantId).cloudinaryFolder;
+
     // Log the media upload
     await prisma.auditLog.create({
       data: {
@@ -28,7 +33,7 @@ export async function POST(req: NextRequest) {
           format: format || "unknown",
           publicId: publicId || "",
           secureUrl: url,
-          folder: folder || "ewaste-chittagong",
+          folder: folder || rootFolder,
           directUpload: true,
         }),
       },

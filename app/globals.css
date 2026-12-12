@@ -435,3 +435,26 @@ html[lang="bn"] p,
   background: rgba(16, 185, 129, 0.35);
   animation: leaflet-ping-slow 2.4s cubic-bezier(0, 0, 0.2, 1) infinite;
 }
+
+/* ================================================================
+   MST E WASTE RECYCLING — FOREST & ECO-LIME THEME TOKENS
+   ================================================================ */
+html[data-tenant="mst"] {
+  --primary: 134 72% 18%; /* Deep Forest Green #0D4F1C */
+  --ring: 92 83% 40%;     /* Vibrant Eco-Lime #5CB811 */
+}
+
+html[data-tenant="mst"].dark {
+  --primary: 92 78% 45%;
+  --ring: 92 78% 45%;
+}
+
+html[data-tenant="mst"] ::selection {
+  background-color: rgba(101, 163, 13, 0.22);
+  color: #166534;
+}
+
+html[data-tenant="mst"].dark ::selection {
+  background-color: rgba(132, 204, 22, 0.25);
+  color: #bef264;
+}

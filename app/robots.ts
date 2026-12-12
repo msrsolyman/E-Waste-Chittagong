@@ -1,7 +1,11 @@
 import { MetadataRoute } from "next";
+import { getTenantProfile } from "@/lib/tenant-server";
 
-export default function robots(): MetadataRoute.Robots {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.ewastechittagong.com";
+export const dynamic = "force-dynamic";
+
+export default async function robots(): Promise<MetadataRoute.Robots> {
+  const profile = await getTenantProfile();
+  const baseUrl = profile.siteUrl.replace(/\/+$/, "");
 
   return {
     rules: [

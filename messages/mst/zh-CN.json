@@ -1,0 +1,45 @@
+{
+  "brand": {
+    "name": "MST E Waste Recycling",
+    "tagline": "循环电子废物回收与负责任B2B金属废料出口",
+    "location": "孟加拉国吉大港"
+  },
+  "hero": {
+    "badge": "认证循环电子回收体系",
+    "signatureTagline": "MST E WASTE RECYCLING · 生态工业回收中心",
+    "signatureHeadline": "清洁科技回收。\n零填埋循环贸易。",
+    "taglineMechanical": "规范化硬件物理拆解",
+    "taglineSmelter": "全球二次原材料供应链伙伴",
+    "title": "循环电子硬件回收与高品位废料出口供应",
+    "subtitle": "MST E Waste Recycling 将退役台式机、笔记本电脑、智能手机、硬盘及高密度印刷电路板转化为符合国际冶炼标准的洁净B2B大宗商品。",
+    "ctaPrimary": "浏览精选废料批次",
+    "ctaSecondary": "申请B2B报价",
+    "verifiedNotice": "纯物理规范拆解，批次分级清晰可追溯。",
+    "portAdvantageTitle": "全球海运出口通道",
+    "portAdvantageSubtitle": "吉大港海运码头 · 直达全球集装箱货运网络",
+    "ctaBannerTitle": "希望从 MST E Waste Recycling 采购大宗货柜？",
+    "ctaBannerDesc": "请联系我们的出口商务部门，获取试单货柜报价、品位参考以及分选PCB与IT整机回收货源详情。"
+  },
+  "contact": {
+    "heroBadge": "MST E WASTE RECYCLING · 国际商务贸易台",
+    "heroTitle": "MST 商务服务与出口枢纽",
+    "heroSubtitle": "直接联系 MST E Waste Recycling 洽谈整柜采购、企业IT资产退役及现场验货事宜。",
+    "address": "孟加拉国吉大港工业回收区",
+    "email": "contact@mstewaste.com",
+    "dispatchDeskTitle": "MST 国际贸易与调度中心"
+  },
+  "footer": {
+    "about": "MST E Waste Recycling 专注于可持续电子废物回收、电脑与手机主板精密分级及全球循环经济原材料供应。",
+    "ethicalBadge": "绿色认证循环回收"
+  },
+  "about": {
+    "title": "关于 MST E Waste Recycling",
+    "subtitle": "致力于将退役电脑、移动设备及工业电子设备转化为洁净的循环再生原材料。",
+    "liveBadge": "MST E WASTE RECYCLING · 循环回收中心",
+    "ctaHeadline": "直接对接 MST 采购高品位分选电子废料"
+  },
+  "tracking": {
+    "inputPlaceholder": "输入查询单号（如 MST-2026-1001）",
+    "recentLabel": "单号格式示例：MST-2026-XXXX"
+  }
+}

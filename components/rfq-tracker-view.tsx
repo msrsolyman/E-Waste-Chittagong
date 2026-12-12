@@ -4,6 +4,8 @@ import * as React from "react";
 import { useSearchParams } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { useTenant } from "@/components/tenant-provider";
+import { buildWhatsappUrl } from "@/lib/tenant";
 import {
   Search,
   CheckCircle2,
@@ -47,6 +49,7 @@ interface TrackingInquiry {
 
 export function RfqTrackerView() {
   const t = useTranslations("tracking");
+  const tenant = useTenant();
   const searchParams = useSearchParams();
   const initialRef = searchParams.get("ref") || "";
 
@@ -140,13 +143,10 @@ export function RfqTrackerView() {
     },
   ];
 
-  const whatsappMessage = data
-    ? encodeURIComponent(
-        `Hello E-Waste Chittagong Commercial Desk,\nI am following up on my procurement RFQ inquiry.\nReference Number: ${data.referenceNo}\nStatus: ${data.status}\nCould you please provide the latest update?`
-      )
-    : encodeURIComponent(
-        `Hello E-Waste Chittagong Commercial Desk,\nI would like to inquire about bulk electronic scrap procurement.`
-      );
+  const whatsappRawMessage = data
+    ? `Hello ${tenant.brandName} Commercial Desk,\nI am following up on my procurement RFQ inquiry.\nReference Number: ${data.referenceNo}\nStatus: ${data.status}\nCould you please provide the latest update?`
+    : `Hello ${tenant.brandName} Commercial Desk,\nI would like to inquire about bulk electronic scrap procurement.`;
+  const whatsappUrl = buildWhatsappUrl(tenant.phoneRaw, whatsappRawMessage);
 
   return (
     <div className="space-y-10">
@@ -210,7 +210,7 @@ export function RfqTrackerView() {
             </div>
 
             <a
-              href={`https://wa.me/8801352328093?text=${whatsappMessage}`}
+              href={whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold shrink-0 shadow-sm transition-all"
@@ -451,7 +451,7 @@ export function RfqTrackerView() {
 
                 <div className="space-y-3 relative z-10">
                   <a
-                    href={`https://wa.me/8801352328093?text=${whatsappMessage}`}
+                    href={whatsappUrl}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="w-full inline-flex items-center justify-center gap-2.5 py-3.5 px-5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs shadow-lg transition-all transform hover:-translate-y-0.5"
@@ -461,15 +461,15 @@ export function RfqTrackerView() {
                   </a>
 
                   <a
-                    href="tel:+8801352328093"
+                    href={`tel:${tenant.phoneRaw}`}
                     className="w-full inline-flex items-center justify-center gap-2 py-3 px-5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-semibold text-xs transition-colors"
                   >
                     <Phone className="w-3.5 h-3.5" />
-                    <span>+880 1352 328093</span>
+                    <span>{tenant.phoneDisplay}</span>
                   </a>
 
                   <div className="pt-2 text-[11px] text-slate-400 text-center">
-                    মীর আউলিয়া সড়ক NR স্টিল সিটি গেট আকবরশা চট্টগ্রাম
+                    {tenant.streetAddress}
                   </div>
                 </div>
               </div>

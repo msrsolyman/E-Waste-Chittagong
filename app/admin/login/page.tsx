@@ -3,11 +3,13 @@
 import * as React from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { BrandLogo } from "@/components/brand-logo";
+import { useTenant } from "@/components/tenant-provider";
 import { Lock, Mail, ArrowRight, AlertCircle } from "lucide-react";
 
 function LoginFormContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const tenant = useTenant();
   const from = searchParams.get("from") || "/admin";
 
   const [email, setEmail] = React.useState("");
@@ -66,7 +68,7 @@ function LoginFormContent() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="admin@ewastechittagong.com"
+              placeholder={tenant.tenantId === "mst" ? "admin@mstewaste.com" : "admin@ewastechittagong.com"}
               className="w-full pl-9 pr-3 py-2.5 text-sm rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
@@ -111,6 +113,15 @@ function LoginFormContent() {
   );
 }
 
+function AdminLoginSubtitle() {
+  const tenant = useTenant();
+  return (
+    <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
+      Secure Role-Based Access Control for {tenant.brandName}
+    </p>
+  );
+}
+
 export default function AdminLoginPage() {
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col justify-center py-12 sm:px-6 lg:px-8">
@@ -122,9 +133,7 @@ export default function AdminLoginPage() {
           <h2 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
             Administrative Management Portal
           </h2>
-          <p className="mt-1 text-xs text-slate-500 dark:text-slate-400">
-            Secure Role-Based Access Control for E-Waste Chittagong
-          </p>
+          <AdminLoginSubtitle />
         </div>
       </div>
 

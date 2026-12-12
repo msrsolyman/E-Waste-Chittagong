@@ -1,6 +1,8 @@
 import { SignJWT, jwtVerify } from "jose";
 import bcrypt from "bcryptjs";
 import { cookies } from "next/headers";
+import { TenantId, getAdminCookieName } from "@/lib/tenant";
+import { getTenantId } from "@/lib/tenant-context";
 
 function getJwtSecret(): Uint8Array {
   const secret = process.env.JWT_SECRET;
@@ -17,6 +19,7 @@ function getJwtSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
+// Legacy export maintained for compatibility
 export const COOKIE_NAME = "ewc_admin_session";
 
 export interface SessionPayload {
@@ -24,6 +27,7 @@ export interface SessionPayload {
   email: string;
   name: string;
   role: "SUPER_ADMIN" | "CONTENT_MANAGER";
+  tenant?: TenantId;
 }
 
 export async function hashPassword(password: string): Promise<string> {
@@ -60,10 +64,22 @@ export async function verifySessionToken(
 
 export async function getCurrentUser(): Promise<SessionPayload | null> {
   try {
+    const tenantId = await getTenantId();
+    const cookieName = getAdminCookieName(tenantId);
     const cookieStore = await cookies();
-    const token = cookieStore.get(COOKIE_NAME)?.value;
+    const token = cookieStore.get(cookieName)?.value;
     if (!token) return null;
-    return await verifySessionToken(token);
+
+    const session = await verifySessionToken(token);
+    if (!session) return null;
+
+    // Strictly enforce tenant boundary so EWC session cannot access MST & vice versa
+    const tokenTenant: TenantId = session.tenant || "ewc";
+    if (tokenTenant !== tenantId) {
+      return null;
+    }
+
+    return session;
   } catch {
     return null;
   }

@@ -22,6 +22,7 @@ import {
   MessageSquare,
 } from "lucide-react";
 import { Link } from "@/i18n/routing";
+import { useTenant } from "@/components/tenant-provider";
 
 export interface GalleryItemData {
   id: string;
@@ -38,6 +39,7 @@ export function GalleryClientView({
   galleryItems: GalleryItemData[];
 }) {
   const t = useTranslations("gallery");
+  const tenant = useTenant();
   const [activeTab, setActiveTab] = React.useState<string>("ALL");
   const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [activeModalItem, setActiveModalItem] = React.useState<GalleryItemData | null>(null);
@@ -479,7 +481,7 @@ export function GalleryClientView({
             </Link>
 
             <a
-              href="https://wa.me/8801352328093"
+              href={tenant.whatsappUrl}
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 px-5 py-3 rounded-xl font-bold text-xs sm:text-sm text-white bg-white/10 hover:bg-white/15 border border-white/20 transition-all duration-200"

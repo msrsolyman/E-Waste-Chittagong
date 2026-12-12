@@ -1,6 +1,8 @@
 "use client";
 
 import * as React from "react";
+import { useTenant } from "@/components/tenant-provider";
+import { buildWhatsappUrl } from "@/lib/tenant";
 import {
   MapPin,
   Mail,
@@ -62,6 +64,7 @@ export function ContactDeskCard({
   quickActionsTitle,
   quickActionsDesc,
 }: ContactDeskCardProps) {
+  const tenant = useTenant();
   const [copiedField, setCopiedField] = React.useState<string | null>(null);
 
   const copyToClipboard = (text: string, field: string) => {
@@ -72,13 +75,13 @@ export function ContactDeskCard({
     }, 2500);
   };
 
-  const whatsappMessage = encodeURIComponent(
-    "Hello E-Waste Chittagong, I would like to inquire about B2B electronic scrap procurement, material grading, and facility inspections."
+  const whatsappUrl = buildWhatsappUrl(
+    tenant.phoneRaw,
+    `Hello ${tenant.brandName}, I would like to inquire about B2B electronic scrap procurement, material grading, and facility inspections.`
   );
-  const whatsappUrl = `https://wa.me/8801352328093?text=${whatsappMessage}`;
 
   const googleMapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(
-    "Mir Aulia Road, Akbarshah, Chittagong, Bangladesh"
+    address || tenant.streetAddress
   )}`;
 
   return (
@@ -115,7 +118,7 @@ export function ContactDeskCard({
             </a>
 
             <a
-              href="tel:+8801352328093"
+              href={`tel:${tenant.phoneRaw}`}
               className="flex items-center justify-center gap-2 px-4 py-3 rounded-xl font-bold text-xs bg-white/10 hover:bg-white/15 text-white border border-white/20 transition-all duration-200 group"
             >
               <Phone className="w-4 h-4 text-emerald-400 group-hover:scale-110 transition-transform" />
@@ -233,14 +236,14 @@ export function ContactDeskCard({
               </div>
               <div className="flex items-center justify-between gap-2">
                 <a
-                  href="tel:+8801352328093"
+                  href={`tel:${tenant.phoneRaw}`}
                   className="text-slate-800 dark:text-slate-200 font-mono font-bold hover:text-emerald-600 dark:hover:text-emerald-400 text-sm"
                 >
                   {phone}
                 </a>
                 <button
                   type="button"
-                  onClick={() => copyToClipboard("+8801352328093", "phone")}
+                  onClick={() => copyToClipboard(tenant.phoneRaw, "phone")}
                   className="p-1 rounded-md text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition"
                   title="Copy phone"
                 >

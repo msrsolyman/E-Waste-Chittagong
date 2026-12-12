@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getCurrentUser } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getDefaultTenantProfile } from "@/lib/tenant";
+import { getTenantId } from "@/lib/tenant-server";
 import { uploadStreamToCloudinary } from "@/lib/cloudinary";
 
 // Limits
@@ -69,8 +71,10 @@ export async function POST(req: NextRequest) {
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    // Sanitize folder path: ewaste-chittagong/{products|categories|gallery|general}
-    const safeFolder = `ewaste-chittagong/${targetCategory.replace(/[^a-zA-Z0-9_-]/g, "")}`;
+    const tenantId = await getTenantId();
+    const rootFolder = getDefaultTenantProfile(tenantId).cloudinaryFolder;
+    // Sanitize folder path: {ewaste-chittagong|mst-ewaste}/{products|categories|gallery|general}
+    const safeFolder = `${rootFolder}/${targetCategory.replace(/[^a-zA-Z0-9_-]/g, "")}`;
 
     const uploadResult = await uploadStreamToCloudinary(buffer, {
       folder: safeFolder,

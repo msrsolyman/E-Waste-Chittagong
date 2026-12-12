@@ -4,16 +4,23 @@ import { inquirySchema } from "@/lib/validations/inquiry";
 import { generateReferenceNo } from "@/lib/utils";
 import { checkRateLimit } from "@/lib/rate-limit";
 import { sendMetaLeadCapiEvent } from "@/lib/meta-capi";
+import { getTenantProfile } from "@/lib/tenant-server";
 
 export async function POST(req: NextRequest) {
   try {
+    const profile = await getTenantProfile();
     const clientIp =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
       req.headers.get("x-real-ip") ||
       "127.0.0.1";
 
-    // Rate Limiting: 15 inquiries per hour per IP
-    const rateCheck = checkRateLimit("public-inquiry", clientIp, 15, 60 * 60 * 1000);
+    // Rate Limiting: 15 inquiries per hour per IP (scoped by tenant)
+    const rateCheck = checkRateLimit(
+      `public-inquiry:${profile.tenantId}`,
+      clientIp,
+      15,
+      60 * 60 * 1000
+    );
     if (!rateCheck.success) {
       return NextResponse.json(
         { error: "Too many inquiries submitted from this connection. Please try again later or contact our office directly via email." },
@@ -67,7 +74,7 @@ export async function POST(req: NextRequest) {
     }
 
     // 2. Persist to Database
-    const referenceNo = generateReferenceNo();
+    const referenceNo = generateReferenceNo(profile.refPrefix);
     const inquiry = await prisma.inquiry.create({
       data: {
         referenceNo,
@@ -90,7 +97,7 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // 3. Meta Conversions API Lead dispatch (non-blocking)
+    // 3. Meta Conversions API Lead dispatch (tenant-isolated, non-blocking)
     sendMetaLeadCapiEvent(req, {
       referenceNo,
       name,
@@ -99,6 +106,9 @@ export async function POST(req: NextRequest) {
       country,
       interestedCategory,
       clientIp,
+      pixelId: profile.metaCapiPixelId,
+      accessToken: profile.metaCapiAccessToken,
+      fallbackSiteUrl: profile.siteUrl,
     }).catch((capiErr) => {
       console.warn("[Meta CAPI Lead Async Error]:", capiErr);
     });

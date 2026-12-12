@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
+import { getTenantId } from "@/lib/tenant-server";
 
 export default async function ServicesPage({
   params,
@@ -25,9 +26,12 @@ export default async function ServicesPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "services" });
+  const tenantId = await getTenantId();
 
   let servicesBannerUrl =
-    "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792329707/ewaste-chittagong/banners/services-hero-banner.jpg";
+    tenantId === "mst"
+      ? "/images/services/services-hero-banner.jpg"
+      : "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792329707/ewaste-chittagong/banners/services-hero-banner.jpg";
 
   const [rawServices, bannerSetting] = await Promise.all([
     prisma.service.findMany({
@@ -214,7 +218,7 @@ export default async function ServicesPage({
                 <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl lg:rounded-3xl overflow-hidden border border-emerald-500/20 dark:border-emerald-500/30 shadow-2xl bg-slate-950 transition-all duration-500 group">
                   <Image
                     src={servicesBannerUrl}
-                    alt="E-Waste Chittagong Enterprise Decommissioning Facility"
+                    alt={`${tenantId === "mst" ? "MST E Waste Recycling" : "E-Waste Chittagong"} Enterprise Decommissioning Facility`}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"

@@ -1,6 +1,8 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit } from "@/lib/rate-limit";
+import { getDefaultTenantProfile } from "@/lib/tenant";
+import { getTenantId } from "@/lib/tenant-server";
 
 function maskEmail(email: string): string {
   const parts = email.split("@");
@@ -39,8 +41,10 @@ export async function GET(req: NextRequest) {
     const ref = searchParams.get("ref")?.trim().toUpperCase();
 
     if (!ref || ref.length < 5) {
+      const tenantId = await getTenantId();
+      const prefix = getDefaultTenantProfile(tenantId).refPrefix;
       return NextResponse.json(
-        { error: "Please provide a valid inquiry reference number (e.g. EWC-2026-1001)." },
+        { error: `Please provide a valid inquiry reference number (e.g. ${prefix}-2026-1001).` },
         { status: 400 }
       );
     }

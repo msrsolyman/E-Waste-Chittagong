@@ -1,14 +1,11 @@
 import * as React from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
-import { routing } from "@/i18n/routing";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { RfqTrackerView } from "@/components/rfq-tracker-view";
 import { ShieldCheck, Clock, Globe, ArrowRight, FileCheck, CheckCircle } from "lucide-react";
 import type { Metadata } from "next";
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,

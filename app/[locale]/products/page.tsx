@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { ScrollReveal } from "@/components/scroll-reveal";
+import { getTenantId } from "@/lib/tenant-server";
 
 export default async function ProductsPage({
   params,
@@ -22,9 +23,12 @@ export default async function ProductsPage({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
+  const tenantId = await getTenantId();
 
   let productsBannerUrl =
-    "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792328119/ewaste-chittagong/banners/products-hero-banner.jpg";
+    tenantId === "mst"
+      ? "/images/products/products-hero-banner.jpg"
+      : "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792328119/ewaste-chittagong/banners/products-hero-banner.jpg";
 
   const [rawProducts, rawCategories, bannerSetting] = await Promise.all([
     prisma.product.findMany({
@@ -195,7 +199,7 @@ export default async function ProductsPage({
                 <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl lg:rounded-3xl overflow-hidden border border-emerald-500/20 dark:border-emerald-500/30 shadow-2xl bg-slate-950 transition-all duration-500 group">
                   <Image
                     src={productsBannerUrl}
-                    alt="E-Waste Chittagong Verified Inventory Streams"
+                    alt={`${tenantId === "mst" ? "MST E Waste Recycling" : "E-Waste Chittagong"} Verified Inventory Streams`}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"

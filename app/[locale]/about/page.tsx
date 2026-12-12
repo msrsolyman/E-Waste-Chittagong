@@ -2,6 +2,7 @@ import * as React from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
 import { prisma } from "@/lib/prisma";
+import { getTenantId } from "@/lib/tenant-server";
 import { Link } from "@/i18n/routing";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import {
@@ -18,8 +19,11 @@ import {
 } from "lucide-react";
 
 export default async function AboutPage() {
+  const tenantId = await getTenantId();
   let bannerUrl =
-    "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792327290/ewaste-chittagong/banners/about-hero-banner.jpg";
+    tenantId === "mst"
+      ? "/images/about/about-hero-banner.jpg"
+      : "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792327290/ewaste-chittagong/banners/about-hero-banner.jpg";
 
   try {
     const bannerSetting = await prisma.companySetting.findUnique({
@@ -35,10 +39,10 @@ export default async function AboutPage() {
     console.error("Failed to load about_banner setting:", err);
   }
 
-  return <AboutView bannerUrl={bannerUrl} />;
+  return <AboutView bannerUrl={bannerUrl} brandName={tenantId === "mst" ? "MST E Waste Recycling" : "E-Waste Chittagong"} />;
 }
 
-function AboutView({ bannerUrl }: { bannerUrl: string }) {
+function AboutView({ bannerUrl, brandName }: { bannerUrl: string; brandName: string }) {
   const t = useTranslations("about");
 
   return (
@@ -106,7 +110,7 @@ function AboutView({ bannerUrl }: { bannerUrl: string }) {
                 <div className="relative aspect-[16/10] sm:aspect-[16/9] lg:aspect-[4/3] rounded-2xl lg:rounded-3xl overflow-hidden border border-emerald-500/20 dark:border-emerald-500/30 shadow-2xl bg-slate-950 transition-all duration-500 group">
                   <Image
                     src={bannerUrl}
-                    alt="E-Waste Chittagong High-Tech Circular Electronics Recovery Facility"
+                    alt={`${brandName} High-Tech Circular Electronics Recovery Facility`}
                     fill
                     priority
                     sizes="(max-width: 1024px) 100vw, 42vw"
@@ -184,7 +188,7 @@ function AboutView({ bannerUrl }: { bannerUrl: string }) {
             <div className="relative aspect-[4/3] rounded-2xl overflow-hidden border border-slate-200/90 dark:border-slate-800 shadow-lg hover:shadow-2xl bg-slate-900 transition-all duration-500 group">
               <Image
                 src="/images/products/facility-dismantling.jpg"
-                alt="E-Waste Chittagong Organized Sorting Workstation"
+                alt={`${brandName} Organized Sorting Workstation`}
                 fill
                 priority
                 sizes="(max-width: 1024px) 100vw, 40vw"

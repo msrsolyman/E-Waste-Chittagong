@@ -21,6 +21,9 @@ export interface LeadCapiPayload {
   country?: string | null;
   interestedCategory?: string | null;
   clientIp?: string;
+  pixelId?: string;
+  accessToken?: string;
+  fallbackSiteUrl?: string;
 }
 
 /**
@@ -31,11 +34,8 @@ export async function sendMetaLeadCapiEvent(
   req: NextRequest,
   payload: LeadCapiPayload
 ): Promise<void> {
-  const accessToken = process.env.META_CAPI_ACCESS_TOKEN?.trim();
-  const pixelId =
-    process.env.META_CAPI_PIXEL_ID?.trim() ||
-    process.env.NEXT_PUBLIC_META_PIXEL_ID?.trim() ||
-    DEFAULT_META_PIXEL_ID;
+  const accessToken = payload.accessToken?.trim();
+  const pixelId = payload.pixelId?.trim();
 
   if (!accessToken || !pixelId) return;
 
@@ -45,7 +45,8 @@ export async function sendMetaLeadCapiEvent(
   const fbc = req.cookies.get("_fbc")?.value;
   const userAgent = req.headers.get("user-agent") || undefined;
   const sourceUrl =
-    req.headers.get("referer") || "https://www.ewastechittagong.com/en/inquiry";
+    req.headers.get("referer") ||
+    `${(payload.fallbackSiteUrl || "https://www.ewastechittagong.com").replace(/\/+$/, "")}/en/inquiry`;
 
   const userData: Record<string, unknown> = {
     ...(payload.clientIp ? { client_ip_address: payload.clientIp } : {}),

@@ -3,7 +3,8 @@
 import * as React from "react";
 import Script from "next/script";
 import { usePathname } from "next/navigation";
-import { META_PIXEL_ID, trackMetaPageView } from "@/lib/meta-pixel";
+import { trackMetaPageView } from "@/lib/meta-pixel";
+import { useTenant } from "@/components/tenant-provider";
 
 function MetaPixelNavigationTracker() {
   const pathname = usePathname();
@@ -21,7 +22,10 @@ function MetaPixelNavigationTracker() {
 }
 
 export function MetaPixel() {
-  if (!META_PIXEL_ID) return null;
+  const { metaPixelId, tenantId } = useTenant();
+  const cleanPixelId = (metaPixelId || "").replace(/[^0-9]/g, "");
+
+  if (!cleanPixelId) return null;
 
   return (
     <>
@@ -29,9 +33,9 @@ export function MetaPixel() {
         <MetaPixelNavigationTracker />
       </React.Suspense>
 
-      {/* Meta Pixel Base Code */}
+      {/* Tenant-Isolated Meta Pixel Base Code */}
       <Script
-        id="meta-pixel-init"
+        id={`meta-pixel-init-${tenantId}-${cleanPixelId}`}
         strategy="afterInteractive"
         dangerouslySetInnerHTML={{
           __html: `
@@ -43,7 +47,7 @@ export function MetaPixel() {
             t.src=v;s=b.getElementsByTagName(e)[0];
             s.parentNode.insertBefore(t,s)}(window, document,'script',
             'https://connect.facebook.net/en_US/fbevents.js');
-            fbq('init', '${META_PIXEL_ID}');
+            fbq('init', '${cleanPixelId}');
             fbq('track', 'PageView');
           `,
         }}
@@ -54,7 +58,7 @@ export function MetaPixel() {
           height="1"
           width="1"
           style={{ display: "none" }}
-          src={`https://www.facebook.com/tr?id=${META_PIXEL_ID}&ev=PageView&noscript=1`}
+          src={`https://www.facebook.com/tr?id=${cleanPixelId}&ev=PageView&noscript=1`}
           alt=""
         />
       </noscript>

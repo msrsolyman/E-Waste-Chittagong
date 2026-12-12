@@ -1,0 +1,45 @@
+{
+  "brand": {
+    "name": "MST E Waste Recycling",
+    "tagline": "サーキュラー電子廃棄物回収・B2Bスクラップ輸出",
+    "location": "バングラデシュ・チッタゴン"
+  },
+  "hero": {
+    "badge": "サーキュラー電子資源リカバリー",
+    "signatureTagline": "MST E WASTE RECYCLING · エコ産業リサイクルハブ",
+    "signatureHeadline": "クリーンな資源回収。\nゼロ埋立サーキュラー貿易。",
+    "taglineMechanical": "系統的な物理解体・分別",
+    "taglineSmelter": "グローバル二次原料供給パートナー",
+    "title": "サーキュラー電子機器回収＆高品位スクラップ供給",
+    "subtitle": "MST E Waste Recycling は、使用済みデスクトップPC、ノートPC、モバイル端末、HDD、プリント基板を選別し、国際精錬メーカー向けのクリーンなB2B原料へと再生します。",
+    "ctaPrimary": "取扱い品目を見る",
+    "ctaSecondary": "お見積り依頼",
+    "verifiedNotice": "化学処理を行わない安全な物理解体と透明性の高いロット選別。",
+    "portAdvantageTitle": "国際海上輸送アクセス",
+    "portAdvantageSubtitle": "チッタゴン港 · 直通コンテナ輸出ゲートウェイ",
+    "ctaBannerTitle": "MST E Waste Recycling との大口取引をご検討ですか？",
+    "ctaBannerDesc": "トライアルコンテナの割当、品位仕様、選別済み基板・IT機器スクラップについて輸出窓口までお問い合わせください。"
+  },
+  "contact": {
+    "heroBadge": "MST E WASTE RECYCLING · コマーシャルデスク",
+    "heroTitle": "MST 貿易窓口・輸出ゲートウェイ",
+    "heroSubtitle": "大口買付、法人IT機器撤去、現地視察のご相談は MST E Waste Recycling までお気軽にご連絡ください。",
+    "address": "バングラデシュ・チッタゴン産業リサイクルゾーン",
+    "email": "contact@mstewaste.com",
+    "dispatchDeskTitle": "MST 貿易・出荷オペレーション窓口"
+  },
+  "footer": {
+    "about": "MST E Waste Recycling は、持続可能な電子廃棄物リサイクル、PC・モバイル基板選別、国際循環資源の安定供給に取り組んでいます。",
+    "ethicalBadge": "エコ認証サーキュラー回収"
+  },
+  "about": {
+    "title": "MST E Waste Recycling について",
+    "subtitle": "退役PC、モバイル機器、産業用電子部品を世界の循環型製造向けのクリーンな二次原料へと転換します。",
+    "liveBadge": "MST E WASTE RECYCLING · リカバリーハブ",
+    "ctaHeadline": "MST から選別済み電子スクラップを直接調達"
+  },
+  "tracking": {
+    "inputPlaceholder": "照会番号を入力（例：MST-2026-1001）",
+    "recentLabel": "形式例：MST-2026-XXXX"
+  }
+}

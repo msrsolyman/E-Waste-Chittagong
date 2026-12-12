@@ -1,0 +1,85 @@
+{
+  "brand": {
+    "name": "MST E Waste Recycling",
+    "tagline": "Circular Electronics Recovery & Responsible B2B Scrap Export",
+    "location": "Chittagong, Bangladesh"
+  },
+  "hero": {
+    "badge": "Certified Circular E-Waste Recovery",
+    "signatureTagline": "MST E WASTE RECYCLING · ECO-INDUSTRIAL HUB",
+    "signatureHeadline": "Clean Tech Recovery.\nZero-Landfill Circular Trade.",
+    "taglineMechanical": "Structured Hardware Dismantling",
+    "taglineSmelter": "Global Secondary Raw Material Partner",
+    "title": "Circular Electronics Recovery & High-Grade Scrap Supply",
+    "subtitle": "MST E Waste Recycling transforms retired desktop systems, laptops, smartphones, hard drives, and printed circuit boards into clean, smelter-ready B2B commodity streams.",
+    "ctaPrimary": "Browse Material Lots",
+    "ctaSecondary": "Request B2B Quote",
+    "verifiedNotice": "Clean mechanical dismantling with traceable batch grading.",
+    "portAdvantageTitle": "Global Maritime Export",
+    "portAdvantageSubtitle": "Chittagong Seaport · Direct Container Freight Gateway",
+    "ctaBannerTitle": "Partner with MST E Waste Recycling for Bulk Lots?",
+    "ctaBannerDesc": "Connect with our export desk for container allocations, assay sheets, and segregated PCB, desktop, laptop, and mobile recovery streams."
+  },
+  "stats": {
+    "sortingTitle": "Multi-Stream Sorting",
+    "sortingDesc": "Dedicated segregation for PCs, laptops, monitors, mobile boards & HDDs",
+    "recoveryTitle": "Circular Metal Yield",
+    "recoveryDesc": "Clean preparation maximizing gold, copper, and non-ferrous recovery",
+    "b2bTitle": "Global Refiner Supply",
+    "b2bDesc": "Transparent proforma invoicing, FIBC super sacks, and FOB/CIF dispatch",
+    "portTitle": "Maritime Logistics Hub",
+    "portDesc": "Rapid export staging near Chittagong Port container terminals"
+  },
+  "services": {
+    "liveBadge": "MST E WASTE RECYCLING · B2B SERVICE MATRIX",
+    "slaDesc": "MST E Waste Recycling operates under strict environmental and occupational safety safeguards to protect corporate clients and supply verified secondary resources to licensed global refiners."
+  },
+  "process": {
+    "liveBadge": "MST E WASTE RECYCLING · CLEAN RECOVERY PIPELINE",
+    "safetyDesc": "MST E Waste Recycling relies exclusively on dry mechanical dismantling, precision component grading, and clean separation. We forbid open-burning and hazardous informal acid leaching. All precious-metal refining is completed solely by accredited international smelter partners."
+  },
+  "gallery": {
+    "liveBadge": "MST E WASTE RECYCLING · FACILITY DOCUMENTATION",
+    "transparencyNote": "MST E Waste Recycling separates confirmed on-site yard photographs from illustrative compliance references for complete commercial transparency.",
+    "ctaTitle": "Book a Live Facility Inspection with MST",
+    "ctaSubtitle": "International buyers and corporate IT asset managers can request a real-time video inspection of our sorting floor and export packaging."
+  },
+  "operationsReel": {
+    "badge": "MST Live Yard",
+    "title": "MST E Waste Recycling Operations",
+    "subtitle": "Authentic visual documentation of our electronics sorting, hardware disassembly, and export staging."
+  },
+  "contact": {
+    "heroBadge": "MST E WASTE RECYCLING · COMMERCIAL TRADE DESK",
+    "heroTitle": "MST Commercial Desk & Export Gateway",
+    "heroSubtitle": "Reach MST E Waste Recycling for container inquiries, corporate IT asset retirement, and verified B2B scrap inspections.",
+    "address": "Chittagong Industrial Recycling Zone, Chittagong, Bangladesh",
+    "email": "contact@mstewaste.com",
+    "dispatchDeskTitle": "MST Commercial & Export Desk",
+    "quickActionsDesc": "Speak directly with the MST E Waste Recycling trade team for prompt quotations and lot availability."
+  },
+  "footer": {
+    "about": "MST E Waste Recycling delivers responsible electronics recovery, desktop & mobile board grading, and sustainable B2B circular raw material supply.",
+    "ethicalBadge": "Circular Eco-Certified Recovery"
+  },
+  "about": {
+    "title": "About MST E Waste Recycling",
+    "subtitle": "Transforming obsolete computers, mobile hardware, and industrial electronics into clean secondary raw materials for global circular manufacturing.",
+    "p1": "MST E Waste Recycling is a dedicated B2B electronics recycling and material segregation enterprise serving corporate IT departments, institutional upgrades, and licensed international commodity refiners.",
+    "p2": "From tower desktops, laptops, and monitors to precision mobile logic boards, hard drives, and multi-layer PCBs, every incoming asset undergoes battery isolation, safe mechanical dismantling, and strict grade classification.",
+    "p3": "By bridging domestic electronics collection with audited international recovery standards, MST E Waste Recycling diverts toxic components from landfills while supplying clean, high-yield material lots worldwide.",
+    "policyDesc": "MST E Waste Recycling maintains strict factual reporting across all inventory grades, shipment weights, and compliance manifests.",
+    "liveBadge": "MST E WASTE RECYCLING · CIRCULAR RECOVERY HUB",
+    "ctaHeadline": "Source Graded Electronic Scrap Directly from MST"
+  },
+  "privacy": {
+    "subtitle": "How MST E Waste Recycling safeguards commercial buyer data, RFQ specifications, and partner confidentiality.",
+    "sec4Desc": "You may request access, correction, or deletion of your commercial inquiry records anytime via our official compliance email."
+  },
+  "tracking": {
+    "inputPlaceholder": "Enter Reference No (e.g. MST-2026-1001)",
+    "recentLabel": "Sample format: MST-2026-XXXX",
+    "stage1Desc": "Your procurement inquiry has been logged in the MST E Waste Recycling commercial registry.",
+    "urgentDesc": "Connect directly with MST E Waste Recycling logistics desk via WhatsApp or telephone."
+  }
+}

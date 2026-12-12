@@ -7,11 +7,10 @@ import { SiteHeader } from "@/components/site-header";
 import { SiteFooter } from "@/components/site-footer";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { MetaPixel } from "@/components/meta-pixel";
+import { getTenantProfile } from "@/lib/tenant-server";
 import type { Metadata } from "next";
 
-export function generateStaticParams() {
-  return routing.locales.map((locale) => ({ locale }));
-}
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({
   params,
@@ -21,13 +20,14 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "brand" });
   const tHero = await getTranslations({ locale, namespace: "hero" });
+  const profile = await getTenantProfile();
 
-  const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "https://ewastechittagong.com";
+  const baseUrl = profile.siteUrl.replace(/\/+$/, "");
 
   return {
     title: {
-      default: `${t("name")} | ${t("tagline")}`,
-      template: `%s | ${t("name")}`,
+      default: `${profile.brandName} | ${t("tagline")}`,
+      template: `%s | ${profile.brandName}`,
     },
     description: tHero("subtitle"),
     metadataBase: new URL(baseUrl),
@@ -42,16 +42,16 @@ export async function generateMetadata({
       },
     },
     openGraph: {
-      title: `${t("name")} | ${t("tagline")}`,
+      title: `${profile.brandName} | ${t("tagline")}`,
       description: tHero("subtitle"),
       url: `${baseUrl}/${locale}`,
-      siteName: t("name"),
+      siteName: profile.brandName,
       images: [
         {
-          url: `${baseUrl}/images/concepts/circular-hero.jpg`,
+          url: `${baseUrl}${profile.tenantId === "mst" ? "/brand/mst-logo.png" : "/images/concepts/circular-hero.jpg"}`,
           width: 1200,
           height: 630,
-          alt: t("name"),
+          alt: profile.brandName,
         },
       ],
       locale:

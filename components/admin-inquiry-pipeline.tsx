@@ -33,6 +33,7 @@ import {
   translateCommodityCategory,
   translateInquiryStatus,
 } from "@/lib/admin-i18n";
+import { useTenant } from "@/components/tenant-provider";
 
 export interface InquiryData {
   id: string;
@@ -84,6 +85,7 @@ export function AdminInquiryPipeline({
   initialInquiries: InquiryData[];
 }) {
   const { t, locale } = useAdminLocale();
+  const tenant = useTenant();
   const searchParams = useSearchParams();
   const initialStatusParam = searchParams.get("status");
 
@@ -463,7 +465,7 @@ export function AdminInquiryPipeline({
             const whatsappText = encodeURIComponent(
               `Hello ${inq.name},\n\nThis is regarding your procurement inquiry (${inq.referenceNo}) for ${
                 inq.interestedCategory || "electronic scrap materials"
-              } sent to E-Waste Chittagong.\n\nWe would like to discuss specifications and delivery logistics CIF Chittagong.`
+              } sent to ${tenant.brandName}.\n\nWe would like to discuss specifications and delivery logistics CIF Chittagong.`
             );
             const whatsappUrl = cleanPhone
               ? `https://wa.me/${cleanPhone}?text=${whatsappText}`
@@ -471,14 +473,14 @@ export function AdminInquiryPipeline({
 
             // Email link generator with smart subject and body
             const emailSubject = encodeURIComponent(
-              `Quotation & Assay Details — E-Waste Chittagong RFQ [${inq.referenceNo}]`
+              `Quotation & Assay Details — ${tenant.brandName} RFQ [${inq.referenceNo}]`
             );
             const emailBody = encodeURIComponent(
-              `Dear ${inq.name},\n\nThank you for reaching out to E-Waste Chittagong regarding your interest in ${
+              `Dear ${inq.name},\n\nThank you for reaching out to ${tenant.brandName} regarding your interest in ${
                 inq.interestedCategory || "industrial scrap lots"
               } (${inq.estimatedQty || "Commercial Volume"}).\n\nPlease find our preliminary commercial parameters below:\n\nReference: ${
                 inq.referenceNo
-              }\nCompany: ${inq.companyName}\nOrigin Port: Chittagong Port, Bangladesh\nIncoterms: CIF / FOB\n\nLooking forward to receiving your target destination port.\n\nBest regards,\nInternational Sales Desk\nE-Waste Chittagong`
+              }\nCompany: ${inq.companyName}\nOrigin Port: Chittagong Port, Bangladesh\nIncoterms: CIF / FOB\n\nLooking forward to receiving your target destination port.\n\nBest regards,\nInternational Sales Desk\n${tenant.brandName}`
             );
             const mailtoUrl = `mailto:${inq.email}?subject=${emailSubject}&body=${emailBody}`;
 

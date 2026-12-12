@@ -44,7 +44,25 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Key and value are required" }, { status: 400 });
     }
 
-    const stringifiedValue = typeof value === "string" ? value : JSON.stringify(value);
+    let finalValue = value;
+    if (key === "company_profile" && typeof value === "object" && value !== null) {
+      const existing = await prisma.companySetting.findUnique({ where: { key } });
+      let prevToken = "";
+      if (existing?.value) {
+        try {
+          const parsedPrev = JSON.parse(existing.value);
+          prevToken = parsedPrev.metaCapiAccessToken || "";
+        } catch {}
+      }
+      const nextProfile = { ...(value as Record<string, unknown>) };
+      delete nextProfile.hasMetaCapiToken;
+      if (!String(nextProfile.metaCapiAccessToken || "").trim() && prevToken) {
+        nextProfile.metaCapiAccessToken = prevToken;
+      }
+      finalValue = nextProfile;
+    }
+
+    const stringifiedValue = typeof finalValue === "string" ? finalValue : JSON.stringify(finalValue);
 
     const updated = await prisma.companySetting.upsert({
       where: { key },
@@ -57,14 +75,19 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Record audit log
+    // Record audit log (redact secret CAPI token from audit payload)
+    const auditSafeValue =
+      key === "company_profile" && typeof finalValue === "object" && finalValue !== null
+        ? { ...(finalValue as Record<string, unknown>), metaCapiAccessToken: (finalValue as Record<string, unknown>).metaCapiAccessToken ? "[REDACTED]" : "" }
+        : finalValue;
+
     await prisma.auditLog.create({
       data: {
         userId: user.id,
         action: "SETTING_UPDATED",
         details: JSON.stringify({
           key,
-          value,
+          value: auditSafeValue,
           updatedAt: updated.updatedAt,
         }),
       },

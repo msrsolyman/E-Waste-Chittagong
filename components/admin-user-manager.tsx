@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import { formatDate } from "@/lib/utils";
 import { useAdminLocale } from "@/lib/admin-i18n";
+import { useTenant } from "@/components/tenant-provider";
 
 export interface UserItem {
   id: string;
@@ -61,6 +62,7 @@ export function AdminUserManager({
   currentUserId?: string;
 }) {
   const { t, locale } = useAdminLocale();
+  const tenant = useTenant();
   const [users, setUsers] = React.useState<UserItem[]>(initialUsers);
   const [searchQuery, setSearchQuery] = React.useState("");
   const [roleFilter, setRoleFilter] = React.useState<"ALL" | "SUPER_ADMIN" | "CONTENT_MANAGER">("ALL");
@@ -439,7 +441,7 @@ export function AdminUserManager({
                 required
                 value={formData.email}
                 onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                placeholder="officer@ewastechittagong.com"
+                placeholder={tenant.tenantId === "mst" ? "officer@mstewaste.com" : "officer@ewastechittagong.com"}
                 className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
               />
             </div>

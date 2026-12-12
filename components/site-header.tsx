@@ -6,6 +6,7 @@ import { Link, usePathname, useRouter } from "@/i18n/routing";
 import { BrandLogo } from "@/components/brand-logo";
 import { LanguageSwitcher } from "@/components/language-switcher";
 import { ThemeToggle } from "@/components/theme-toggle";
+import { useTenant } from "@/components/tenant-provider";
 import { Menu, X, ArrowUpRight, Check, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -21,6 +22,8 @@ export function SiteHeader() {
   const currentLocale = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const tenant = useTenant();
+  const isMst = tenant.tenantId === "mst";
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
   const [isScrolled, setIsScrolled] = React.useState(false);
 
@@ -58,7 +61,11 @@ export function SiteHeader() {
       )}
     >
       {/* Subtle top tech accent line */}
-      <div className="h-[2px] w-full bg-gradient-to-r from-transparent via-emerald-500/70 to-transparent" />
+      <div
+        className={`h-[2px] w-full bg-gradient-to-r from-transparent ${
+          isMst ? "via-lime-500/80" : "via-emerald-500/70"
+        } to-transparent`}
+      />
 
       <div className="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8">
         <div
@@ -86,7 +93,9 @@ export function SiteHeader() {
                   className={cn(
                     "px-3 xl:px-3.5 py-1.5 text-xs xl:text-[13px] 2xl:text-sm font-medium rounded-full transition-all duration-200 relative select-none whitespace-nowrap",
                     isActive
-                      ? "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-semibold shadow-xs"
+                      ? isMst
+                        ? "bg-white dark:bg-slate-800 text-lime-700 dark:text-lime-400 font-semibold shadow-xs"
+                        : "bg-white dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-semibold shadow-xs"
                       : "text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/50"
                   )}
                 >
@@ -122,7 +131,12 @@ export function SiteHeader() {
             {/* High-Converting CTA Button */}
             <Link
               href="/inquiry"
-              className="inline-flex items-center gap-1.5 px-3.5 xl:px-4 py-2 text-xs xl:text-sm font-semibold rounded-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white shadow-sm hover:shadow-md hover:shadow-emerald-500/20 active:scale-[0.98] transition-all duration-200 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 group/rfq"
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3.5 xl:px-4 py-2 text-xs xl:text-sm font-semibold rounded-full text-white shadow-sm hover:shadow-md active:scale-[0.98] transition-all duration-200 whitespace-nowrap focus:outline-none focus:ring-2 focus:ring-offset-2 group/rfq",
+                isMst
+                  ? "bg-gradient-to-r from-green-800 to-lime-600 hover:from-green-700 hover:to-lime-500 hover:shadow-lime-500/20 focus:ring-lime-500"
+                  : "bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 hover:shadow-emerald-500/20 focus:ring-emerald-500"
+              )}
             >
               <span>{t("rfq")}</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover/rfq:translate-x-0.5 group-hover/rfq:-translate-y-0.5" />

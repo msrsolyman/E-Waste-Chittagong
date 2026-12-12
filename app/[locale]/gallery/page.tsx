@@ -2,6 +2,7 @@ import * as React from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { getTenantId } from "@/lib/tenant-server";
 import { GalleryClientView, GalleryItemData } from "@/components/gallery-client-view";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import {
@@ -20,9 +21,12 @@ export default async function GalleryPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "gallery" });
+  const tenantId = await getTenantId();
 
   let galleryBannerUrl =
-    "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792331523/ewaste-chittagong/banners/gallery-hero-banner.jpg";
+    tenantId === "mst"
+      ? "/images/gallery/gallery-hero-banner.jpg"
+      : "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792331523/ewaste-chittagong/banners/gallery-hero-banner.jpg";
 
   const [rawItems, bannerSetting] = await Promise.all([
     prisma.galleryItem.findMany({

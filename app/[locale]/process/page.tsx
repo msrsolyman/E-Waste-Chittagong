@@ -22,6 +22,7 @@ import {
 } from "lucide-react";
 import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
+import { getTenantId } from "@/lib/tenant-server";
 
 export default async function ProcessPage({
   params,
@@ -30,9 +31,12 @@ export default async function ProcessPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "process" });
+  const tenantId = await getTenantId();
 
   let processBannerUrl =
-    "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792330610/ewaste-chittagong/banners/process-hero-banner.jpg";
+    tenantId === "mst"
+      ? "/images/process/process-hero-banner.jpg"
+      : "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792330610/ewaste-chittagong/banners/process-hero-banner.jpg";
 
   try {
     const bannerSetting = await prisma.companySetting.findUnique({

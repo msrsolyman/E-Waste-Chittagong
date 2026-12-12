@@ -5,6 +5,8 @@ import { useTranslations } from "next-intl";
 import { useSearchParams } from "next/navigation";
 import { Link } from "@/i18n/routing";
 import { trackMetaEvent } from "@/lib/meta-pixel";
+import { useTenant } from "@/components/tenant-provider";
+import { buildWhatsappUrl } from "@/lib/tenant";
 import {
   Send,
   CheckCircle2,
@@ -49,6 +51,7 @@ const categories = [
 
 function InquiryFormInner({ defaultProductSlug }: { defaultProductSlug?: string }) {
   const t = useTranslations("inquiry");
+  const tenant = useTenant();
   const searchParams = useSearchParams();
   const productParam = defaultProductSlug || searchParams.get("product") || "";
 
@@ -161,7 +164,10 @@ function InquiryFormInner({ defaultProductSlug }: { defaultProductSlug?: string 
             <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
           </Link>
           <a
-            href={`https://wa.me/8801352328093?text=${encodeURIComponent(`Hello E-Waste Chittagong, I submitted inquiry ${successReference} regarding material procurement.`)}`}
+            href={buildWhatsappUrl(
+              tenant.phoneRaw,
+              `Hello ${tenant.brandName}, I submitted inquiry ${successReference} regarding material procurement.`
+            )}
             target="_blank"
             rel="noopener noreferrer"
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-slate-900 dark:bg-slate-800 hover:bg-slate-800 text-white font-bold text-xs shadow-md transition"

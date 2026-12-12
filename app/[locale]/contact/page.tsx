@@ -2,6 +2,7 @@ import * as React from "react";
 import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
+import { getTenantProfile } from "@/lib/tenant-server";
 import { InquiryForm } from "@/components/inquiry-form";
 import { ContactDeskCard } from "@/components/contact-desk-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -22,9 +23,12 @@ export default async function ContactPage({
 }) {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "contact" });
+  const profile = await getTenantProfile();
 
   let contactBannerUrl =
-    "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792340096/ewaste-chittagong/banners/contact-hero-banner.jpg";
+    profile.tenantId === "mst"
+      ? "/images/contact/contact-hero-banner.jpg"
+      : "https://res.cloudinary.com/jpzhmh1r/image/upload/v1792340096/ewaste-chittagong/banners/contact-hero-banner.jpg";
 
   try {
     const bannerSetting = await prisma.companySetting.findUnique({
@@ -156,13 +160,13 @@ export default async function ContactPage({
             <ScrollReveal delayMs={100}>
               <ContactDeskCard
                 addressTitle={t("addressTitle")}
-                address={t("address")}
+                address={profile.streetAddress}
                 emailTitle={t("emailTitle")}
-                email={t("email")}
+                email={profile.officialEmail}
                 phoneTitle={t("phoneTitle")}
-                phone={t("phone")}
+                phone={profile.phoneDisplay}
                 hoursTitle={t("hoursTitle")}
-                hours={t("hours")}
+                hours={profile.operatingHours}
                 copyAddressText={t("copyAddress")}
                 copiedAddressText={t("copiedAddress")}
                 getDirectionsText={t("getDirections")}

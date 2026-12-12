@@ -22,6 +22,8 @@ import {
   FileCheck2,
 } from "lucide-react";
 import { SectionHeading } from "@/components/section-heading";
+import { useTenant } from "@/components/tenant-provider";
+import { buildWhatsappUrl } from "@/lib/tenant";
 
 interface ReelItem {
   id: string;
@@ -44,6 +46,7 @@ interface ReelItem {
 export function OperationsReel() {
   const t = useTranslations("operationsReel");
   const locale = useLocale();
+  const tenant = useTenant();
   const isBn = locale === "bn";
 
   const [activeVideoIndex, setActiveVideoIndex] = React.useState<number | null>(null);
@@ -558,9 +561,10 @@ export function OperationsReel() {
               {/* Direct Actions */}
               <div className="flex items-center gap-2.5 shrink-0">
                 <a
-                  href={`https://wa.me/8801819385860?text=${encodeURIComponent(
-                    `Hello E-Waste Chittagong, I am inquiring about the commercial stock featured in your video: ${activeVideo.title}`
-                  )}`}
+                  href={buildWhatsappUrl(
+                    tenant.phoneRaw,
+                    `Hello ${tenant.brandName}, I am inquiring about the commercial stock featured in your video: ${activeVideo.title}`
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl text-xs font-bold bg-[#25D366] hover:bg-[#20bd5a] text-white shadow-md shadow-green-950/40 transition active:scale-95"

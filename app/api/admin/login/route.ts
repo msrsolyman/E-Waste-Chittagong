@@ -1,17 +1,23 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { verifyPassword, createSessionToken, COOKIE_NAME } from "@/lib/auth";
+import { verifyPassword, createSessionToken } from "@/lib/auth";
+import { getAdminCookieName } from "@/lib/tenant";
+import { getTenantId } from "@/lib/tenant-server";
 import { isRateLimited, recordFailedAttempt, resetRateLimit } from "@/lib/rate-limit";
 
 export async function POST(req: NextRequest) {
   try {
+    const tenantId = await getTenantId();
+    const rateKey = `admin-login:${tenantId}`;
+    const cookieName = getAdminCookieName(tenantId);
+
     const clientIp =
       req.headers.get("x-forwarded-for")?.split(",")[0].trim() ||
       req.headers.get("x-real-ip") ||
       "127.0.0.1";
 
     // 1. Check if client IP is currently locked out (5 failed attempts per 15 min)
-    const rateCheck = isRateLimited("admin-login", clientIp, 5);
+    const rateCheck = isRateLimited(rateKey, clientIp, 5);
     if (rateCheck.isLimited) {
       const minutesRemaining = Math.max(1, Math.ceil((rateCheck.resetAt - Date.now()) / 60000));
       return NextResponse.json(
@@ -41,7 +47,7 @@ export async function POST(req: NextRequest) {
     const isValid = await verifyPassword(password, passwordHashToCompare);
 
     if (!user || !user.isActive || !isValid) {
-      const failure = recordFailedAttempt("admin-login", clientIp, 5, 15 * 60 * 1000);
+      const failure = recordFailedAttempt(rateKey, clientIp, 5, 15 * 60 * 1000);
       return NextResponse.json(
         {
           error: "Invalid email or password",
@@ -52,14 +58,15 @@ export async function POST(req: NextRequest) {
     }
 
     // Reset rate limiter on successful authentication
-    resetRateLimit("admin-login", clientIp);
+    resetRateLimit(rateKey, clientIp);
 
-    // Create session token
+    // Create session token scoped strictly to this tenant
     const token = await createSessionToken({
       id: user.id,
       email: user.email,
       name: user.name,
       role: user.role as "SUPER_ADMIN" | "CONTENT_MANAGER",
+      tenant: tenantId,
     });
 
     // Record login in audit log
@@ -67,7 +74,7 @@ export async function POST(req: NextRequest) {
       data: {
         userId: user.id,
         action: "ADMIN_LOGIN",
-        details: JSON.stringify({ email: user.email, role: user.role }),
+        details: JSON.stringify({ email: user.email, role: user.role, tenant: tenantId }),
         ipAddress: req.headers.get("x-forwarded-for") || "local",
       },
     });
@@ -82,9 +89,9 @@ export async function POST(req: NextRequest) {
       },
     });
 
-    // Set secure HTTP-only cookie
+    // Set tenant-specific secure HTTP-only cookie
     response.cookies.set({
-      name: COOKIE_NAME,
+      name: cookieName,
       value: token,
       httpOnly: true,
       secure: process.env.NODE_ENV === "production",

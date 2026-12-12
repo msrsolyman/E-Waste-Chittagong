@@ -1,9 +1,13 @@
 import { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { routing } from "@/i18n/routing";
+import { getTenantProfile } from "@/lib/tenant-server";
+
+export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.ewastechittagong.com";
+  const profile = await getTenantProfile();
+  const baseUrl = profile.siteUrl.replace(/\/+$/, "");
 
   const staticRoutes = [
     "",
@@ -19,7 +23,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   const entries: MetadataRoute.Sitemap = [];
 
-  // Generate static route entries for all 4 supported locales
   for (const locale of routing.locales) {
     for (const route of staticRoutes) {
       entries.push({
@@ -31,7 +34,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  // Add published products
   try {
     const products = await prisma.product.findMany({
       where: { status: "PUBLISHED" },

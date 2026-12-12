@@ -23,6 +23,7 @@ import {
 } from "lucide-react";
 import type { CountryStat } from "@/lib/analytics-service";
 import { useAdminLocale } from "@/lib/admin-i18n";
+import { useTenant } from "@/components/tenant-provider";
 
 interface CountryIntelligenceDrawerProps {
   country: CountryStat | null;
@@ -34,6 +35,7 @@ export function CountryIntelligenceDrawer({
   onClose,
 }: CountryIntelligenceDrawerProps) {
   const { locale, t } = useAdminLocale();
+  const tenant = useTenant();
   const [copiedId, setCopiedId] = useState<string | null>(null);
 
   if (!country) return null;
@@ -191,10 +193,10 @@ export function CountryIntelligenceDrawer({
                   {country.recentLeads.map((lead) => {
                     const cleanPhone = lead.phone.replace(/[^0-9]/g, "");
                     const whatsappUrl = `https://wa.me/${cleanPhone}?text=${encodeURIComponent(
-                      `Hello ${lead.contactPerson}, regarding your E-Waste Chittagong RFQ (${lead.referenceNo || lead.id}) for ${lead.material}...`
+                      `Hello ${lead.contactPerson}, regarding your ${tenant.brandName} RFQ (${lead.referenceNo || lead.id}) for ${lead.material}...`
                     )}`;
                     const mailtoUrl = `mailto:${lead.email}?subject=${encodeURIComponent(
-                      `Quotation & Inventory Details: ${lead.referenceNo || "RFQ Inquiry"} - E-Waste Chittagong`
+                      `Quotation & Inventory Details: ${lead.referenceNo || "RFQ Inquiry"} - ${tenant.brandName}`
                     )}`;
 
                     return (
