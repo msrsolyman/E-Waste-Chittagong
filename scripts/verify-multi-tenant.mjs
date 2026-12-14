@@ -88,15 +88,16 @@ async function verifyHttp(baseHttpUrl) {
   }
   console.log(`✅ EWC host (/en) renders E-Waste Chittagong + EWC Pixel (${ewcPixel}) + zero secret leak.`);
 
-  // 2. MST host
+  // 2. MST host (mstewaste.com & www.mstewaste.com)
   const mstRes = await fetch(`${baseHttpUrl}/en`, {
-    headers: { "x-forwarded-host": "www.mstewasterecycling.com" },
+    headers: { "x-forwarded-host": "www.mstewaste.com" },
   });
   const mstHtml = await mstRes.text();
   if (
     !mstHtml.includes('data-tenant="mst"') ||
     !mstHtml.includes("MST E Waste Recycling") ||
     !mstHtml.includes("/brand/mst-logo.png") ||
+    !mstHtml.includes("https://www.mstewaste.com") ||
     mstHtml.includes(ewcPixel) ||
     mstHtml.includes("2420576645414960") ||
     mstHtml.includes("metaCapiAccessToken")
@@ -105,6 +106,7 @@ async function verifyHttp(baseHttpUrl) {
       `MST host verification failed! hasTenant=${mstHtml.includes('data-tenant="mst"')}, hasBrand=${mstHtml.includes("MST E Waste Recycling")}, hasLogo=${mstHtml.includes("/brand/mst-logo.png")}, leakedPixel=${mstHtml.includes(ewcPixel)}`
     );
   }
+  console.log("✅ MST host (www.mstewaste.com/en) renders MST E Waste Recycling + MST logo + canonical https://www.mstewaste.com + NO EWC pixel leak.");
   console.log("✅ MST host (/en) renders MST E Waste Recycling + MST logo + NO EWC pixel leak.");
 
   // 3. Preview query ?site=mst on EWC host
@@ -141,7 +143,7 @@ async function verifyHttp(baseHttpUrl) {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
-      "x-forwarded-host": "www.mstewasterecycling.com",
+      "x-forwarded-host": "www.mstewaste.com",
     },
     body: JSON.stringify({
       email: "admin@mstewaste.com",
@@ -156,7 +158,7 @@ async function verifyHttp(baseHttpUrl) {
     headers: { "x-forwarded-host": "www.ewastechittagong.com", Cookie: ewcCookie },
   });
   const mstInqOk = await fetch(`${baseHttpUrl}/api/admin/inquiries`, {
-    headers: { "x-forwarded-host": "www.mstewasterecycling.com", Cookie: mstCookie },
+    headers: { "x-forwarded-host": "www.mstewaste.com", Cookie: mstCookie },
   });
   if (!ewcInqOk.ok || !mstInqOk.ok) {
     throw new Error(`Same-tenant admin API failed: EWC=${ewcInqOk.status}, MST=${mstInqOk.status}`);
@@ -169,7 +171,7 @@ async function verifyHttp(baseHttpUrl) {
 
   // Cross-tenant MUST fail with 401
   const cross1 = await fetch(`${baseHttpUrl}/api/admin/inquiries`, {
-    headers: { "x-forwarded-host": "www.mstewasterecycling.com", Cookie: ewcCookie },
+    headers: { "x-forwarded-host": "www.mstewaste.com", Cookie: ewcCookie },
   });
   const cross2 = await fetch(`${baseHttpUrl}/api/admin/inquiries`, {
     headers: { "x-forwarded-host": "www.ewastechittagong.com", Cookie: mstCookie },

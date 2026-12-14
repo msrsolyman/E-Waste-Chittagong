@@ -360,7 +360,7 @@ async function main() {
       phoneRaw: "+8801352328093",
       streetAddress: "Chittagong Industrial Recycling Zone, Chittagong, Bangladesh",
       operatingHours: "Saturday – Thursday: 9:00 AM – 6:00 PM (GMT+6)",
-      siteUrl: "https://www.ewastechittagong.com",
+      siteUrl: "https://www.mstewaste.com",
       metaPixelId: "",
       metaCapiPixelId: "",
       metaCapiAccessToken: "",

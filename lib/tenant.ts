@@ -63,6 +63,16 @@ export function resolveTenantFromHost(
 ): { tenantId: TenantId; isPreviewOverride: boolean } {
   const cleanHost = (host || "").toLowerCase().split(":")[0].trim();
 
+  // Explicit MST domains are always locked to MST
+  const isExplicitMstHost =
+    cleanHost === "mstewaste.com" ||
+    cleanHost === "www.mstewaste.com" ||
+    cleanHost.endsWith(".mstewaste.com");
+
+  if (isExplicitMstHost) {
+    return { tenantId: "mst", isPreviewOverride: false };
+  }
+
   const isNaturalEwcHost =
     !cleanHost ||
     cleanHost === "ewastechittagong.com" ||
@@ -89,7 +99,7 @@ export function resolveTenantFromHost(
   if (previewCookie === "mst" && naturalTenant === "ewc") {
     return { tenantId: "mst", isPreviewOverride: true };
   }
-  if (previewCookie === "ewc") {
+  if (previewCookie === "ewc" && naturalTenant === "ewc") {
     return { tenantId: "ewc", isPreviewOverride: false };
   }
 
@@ -123,7 +133,7 @@ export function getDefaultTenantProfile(tenantId: TenantId, currentOrigin?: stri
       whatsappUrl: "https://wa.me/8801352328093",
       streetAddress: "Chittagong Industrial Recycling Zone, Chittagong, Bangladesh",
       operatingHours: "Saturday – Thursday: 9:00 AM – 6:00 PM (GMT+6)",
-      siteUrl: currentOrigin || "https://www.ewastechittagong.com",
+      siteUrl: currentOrigin || "https://www.mstewaste.com",
       metaPixelId: process.env.NEXT_PUBLIC_MST_META_PIXEL_ID || "",
       metaCapiPixelId: process.env.MST_META_CAPI_PIXEL_ID || "",
       metaCapiAccessToken: process.env.MST_META_CAPI_ACCESS_TOKEN || "",
