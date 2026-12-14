@@ -5,6 +5,14 @@ import { getTenantProfile } from "@/lib/tenant-server";
 
 export const dynamic = "force-dynamic";
 
+function buildLanguageAlternates(baseUrl: string, route: string): Record<string, string> {
+  const languages: Record<string, string> = {};
+  for (const loc of routing.locales) {
+    languages[loc] = `${baseUrl}/${loc}${route}`;
+  }
+  return languages;
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const profile = await getTenantProfile();
   const baseUrl = profile.siteUrl.replace(/\/+$/, "");
@@ -12,24 +20,29 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/about",
+    "/categories",
     "/products",
     "/services",
     "/process",
     "/gallery",
     "/inquiry",
     "/contact",
+    "/track",
     "/privacy",
   ];
 
   const entries: MetadataRoute.Sitemap = [];
+  const now = new Date();
 
-  for (const locale of routing.locales) {
-    for (const route of staticRoutes) {
+  for (const route of staticRoutes) {
+    const languages = buildLanguageAlternates(baseUrl, route);
+    for (const locale of routing.locales) {
       entries.push({
         url: `${baseUrl}/${locale}${route}`,
-        lastModified: new Date(),
+        lastModified: now,
         changeFrequency: route === "" || route === "/products" ? "daily" : "weekly",
         priority: route === "" ? 1.0 : route === "/products" ? 0.9 : 0.8,
+        alternates: { languages },
       });
     }
   }
@@ -41,12 +54,15 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     });
 
     for (const product of products) {
+      const route = `/products/${product.slug}`;
+      const languages = buildLanguageAlternates(baseUrl, route);
       for (const locale of routing.locales) {
         entries.push({
-          url: `${baseUrl}/${locale}/products/${product.slug}`,
+          url: `${baseUrl}/${locale}${route}`,
           lastModified: product.updatedAt,
           changeFrequency: "weekly",
           priority: 0.85,
+          alternates: { languages },
         });
       }
     }

@@ -23,6 +23,23 @@ import {
 import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { getTenantId } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "process" });
+  return buildPageMetadata({
+    locale,
+    path: "/process",
+    title: t("title"),
+    description: t("subtitle"),
+  });
+}
 
 export default async function ProcessPage({
   params,

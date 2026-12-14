@@ -1,8 +1,26 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { SectionHeading } from "@/components/section-heading";
 import { InquiryForm } from "@/components/inquiry-form";
 import { ShieldCheck, Mail, Globe, Clock } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "inquiry" });
+  return buildPageMetadata({
+    locale,
+    path: "/inquiry",
+    title: t("title"),
+    description: t("subtitle"),
+  });
+}
 
 export default function InquiryPage() {
   const t = useTranslations("inquiry");

@@ -1,9 +1,17 @@
 import * as React from "react";
+import type { Metadata } from "next";
 import { headers } from "next/headers";
 import { getCurrentUser } from "@/lib/auth";
 import { AdminMobileNav } from "@/components/admin-mobile-nav";
 import { AdminSidebar } from "@/components/admin-sidebar";
 import { AdminLocaleProvider } from "@/lib/admin-i18n";
+
+export const metadata: Metadata = {
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function AdminLayout({
   children,

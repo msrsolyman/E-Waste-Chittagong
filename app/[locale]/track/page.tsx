@@ -2,6 +2,7 @@ import * as React from "react";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { RfqTrackerView } from "@/components/rfq-tracker-view";
+import { buildPageMetadata } from "@/lib/seo";
 import { ShieldCheck, Clock, Globe, ArrowRight, FileCheck, CheckCircle } from "lucide-react";
 import type { Metadata } from "next";
 
@@ -14,12 +15,13 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "tracking" });
-  const tBrand = await getTranslations({ locale, namespace: "brand" });
 
-  return {
-    title: `${t("title")} | ${tBrand("name")}`,
+  return buildPageMetadata({
+    locale,
+    path: "/track",
+    title: t("title"),
     description: t("subtitle"),
-  };
+  });
 }
 
 export default async function TrackPage({

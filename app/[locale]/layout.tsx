@@ -8,6 +8,7 @@ import { SiteFooter } from "@/components/site-footer";
 import { AnalyticsTracker } from "@/components/analytics-tracker";
 import { MetaPixel } from "@/components/meta-pixel";
 import { getTenantProfile } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
@@ -22,47 +23,19 @@ export async function generateMetadata({
   const tHero = await getTranslations({ locale, namespace: "hero" });
   const profile = await getTenantProfile();
 
-  const baseUrl = profile.siteUrl.replace(/\/+$/, "");
+  const baseMeta = await buildPageMetadata({
+    locale,
+    path: "",
+    title: `${profile.brandName} | ${t("tagline")}`,
+    description: tHero("subtitle"),
+    absoluteTitle: true,
+  });
 
   return {
+    ...baseMeta,
     title: {
       default: `${profile.brandName} | ${t("tagline")}`,
       template: `%s | ${profile.brandName}`,
-    },
-    description: tHero("subtitle"),
-    metadataBase: new URL(baseUrl),
-    alternates: {
-      canonical: `${baseUrl}/${locale}`,
-      languages: {
-        en: `${baseUrl}/en`,
-        bn: `${baseUrl}/bn`,
-        "zh-CN": `${baseUrl}/zh-CN`,
-        ja: `${baseUrl}/ja`,
-        "x-default": `${baseUrl}/en`,
-      },
-    },
-    openGraph: {
-      title: `${profile.brandName} | ${t("tagline")}`,
-      description: tHero("subtitle"),
-      url: `${baseUrl}/${locale}`,
-      siteName: profile.brandName,
-      images: [
-        {
-          url: `${baseUrl}${profile.tenantId === "mst" ? "/brand/mst-logo.png" : "/images/concepts/circular-hero.jpg"}`,
-          width: 1200,
-          height: 630,
-          alt: profile.brandName,
-        },
-      ],
-      locale:
-        locale === "zh-CN"
-          ? "zh_CN"
-          : locale === "ja"
-          ? "ja_JP"
-          : locale === "bn"
-          ? "bn_BD"
-          : "en_US",
-      type: "website",
     },
   };
 }
@@ -81,7 +54,45 @@ export default async function LocaleLayout({
   }
 
   setRequestLocale(locale);
-  const messages = await getMessages();
+  const [messages, profile] = await Promise.all([
+    getMessages(),
+    getTenantProfile(),
+  ]);
+
+  const baseUrl = profile.siteUrl.replace(/\/+$/, "");
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": ["Organization", "RecyclingCenter"],
+        "@id": `${baseUrl}/#organization`,
+        name: profile.brandName,
+        url: baseUrl,
+        logo: `${baseUrl}${profile.logoUrl}`,
+        image: `${baseUrl}${profile.tenantId === "mst" ? "/brand/mst-og.jpg" : "/images/concepts/circular-hero.jpg"}`,
+        description: profile.tagline,
+        email: profile.officialEmail,
+        telephone: profile.phoneRaw,
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: profile.streetAddress,
+          addressLocality: "Chittagong",
+          addressRegion: "Chattogram",
+          addressCountry: "BD",
+        },
+        areaServed: "Worldwide",
+        openingHours: "Sa-Th 09:00-18:00",
+      },
+      {
+        "@type": "WebSite",
+        "@id": `${baseUrl}/#website`,
+        url: baseUrl,
+        name: profile.brandName,
+        publisher: { "@id": `${baseUrl}/#organization` },
+        inLanguage: ["en", "bn", "zh-CN", "ja"],
+      },
+    ],
+  };
 
   return (
     <NextIntlClientProvider messages={messages} locale={locale}>
@@ -91,6 +102,10 @@ export default async function LocaleLayout({
         enableSystem
         disableTransitionOnChange
       >
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
         <div className={`flex min-h-screen flex-col w-full max-w-full overflow-x-hidden ${locale === "bn" ? "font-bengali tracking-normal" : "font-sans"}`}>
           <MetaPixel />
           <AnalyticsTracker />

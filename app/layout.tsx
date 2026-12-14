@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import { Plus_Jakarta_Sans, Anek_Bangla } from "next/font/google";
 import "./globals.css";
 import { getTenantProfile } from "@/lib/tenant-server";
 import { toPublicTenantProfile } from "@/lib/tenant";
 import { TenantProvider } from "@/components/tenant-provider";
+import { routing } from "@/i18n/routing";
 
 export const dynamic = "force-dynamic";
 
@@ -26,10 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
   const isMst = profile.tenantId === "mst";
 
   return {
-    title: {
-      default: `${profile.brandName} | ${profile.tagline}`,
-      template: `%s | ${profile.brandName}`,
-    },
+    title: `${profile.brandName} | ${profile.tagline}`,
     description: isMst
       ? "MST E Waste Recycling transforms retired desktop systems, laptops, smartphones, hard drives, and printed circuit boards into clean, smelter-ready B2B commodity streams."
       : "E-Waste Chittagong provides ethical, international-standard electronic scrap aggregation, PCB sorting, and material recovery solutions based in Chittagong, Bangladesh.",
@@ -63,12 +62,16 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const profile = await getTenantProfile();
+  const [profile, headerList] = await Promise.all([getTenantProfile(), headers()]);
   const publicProfile = toPublicTenantProfile(profile);
+  const rawLocale = headerList.get("x-app-locale") || "en";
+  const htmlLang = (routing.locales as readonly string[]).includes(rawLocale)
+    ? rawLocale
+    : "en";
 
   return (
     <html
-      lang="en"
+      lang={htmlLang}
       data-tenant={profile.tenantId}
       suppressHydrationWarning
       className={`${fontSans.variable} ${fontBengali.variable}`}

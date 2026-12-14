@@ -1,8 +1,11 @@
 import * as React from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getTenantId } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { Link } from "@/i18n/routing";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import {
@@ -17,6 +20,21 @@ import {
   ArrowUpRight,
   CheckCircle2,
 } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "about" });
+  return buildPageMetadata({
+    locale,
+    path: "/about",
+    title: t("title"),
+    description: t("subtitle"),
+  });
+}
 
 export default async function AboutPage() {
   const tenantId = await getTenantId();

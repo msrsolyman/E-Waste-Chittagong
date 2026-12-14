@@ -5,6 +5,23 @@ import { SectionHeading } from "@/components/section-heading";
 import { Link } from "@/i18n/routing";
 import { ArrowRight } from "lucide-react";
 import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "categories" });
+  return buildPageMetadata({
+    locale,
+    path: "/categories",
+    title: t("title"),
+    description: t("subtitle"),
+  });
+}
 
 export default async function CategoriesPage({
   params,

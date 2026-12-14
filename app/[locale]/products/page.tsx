@@ -16,6 +16,23 @@ import {
 import { Link } from "@/i18n/routing";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import { getTenantId } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "products" });
+  return buildPageMetadata({
+    locale,
+    path: "/products",
+    title: t("pageTitle"),
+    description: t("pageSubtitle"),
+  });
+}
 
 export default async function ProductsPage({
   params,

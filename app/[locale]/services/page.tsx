@@ -18,6 +18,23 @@ import {
 import { Link } from "@/i18n/routing";
 import { getTranslations } from "next-intl/server";
 import { getTenantId } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "services" });
+  return buildPageMetadata({
+    locale,
+    path: "/services",
+    title: t("pageTitle"),
+    description: t("pageSubtitle"),
+  });
+}
 
 export default async function ServicesPage({
   params,

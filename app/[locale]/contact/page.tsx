@@ -3,6 +3,8 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getTenantProfile } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { InquiryForm } from "@/components/inquiry-form";
 import { ContactDeskCard } from "@/components/contact-desk-card";
 import { ScrollReveal } from "@/components/scroll-reveal";
@@ -15,6 +17,21 @@ import {
   CheckCircle2,
   Lock,
 } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "contact" });
+  return buildPageMetadata({
+    locale,
+    path: "/contact",
+    title: t("heroTitle"),
+    description: t("heroSubtitle"),
+  });
+}
 
 export default async function ContactPage({
   params,

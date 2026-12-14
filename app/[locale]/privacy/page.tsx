@@ -1,7 +1,25 @@
 import * as React from "react";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { SectionHeading } from "@/components/section-heading";
 import { Lock } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "privacy" });
+  return buildPageMetadata({
+    locale,
+    path: "/privacy",
+    title: t("title"),
+    description: t("subtitle"),
+  });
+}
 
 export default function PrivacyPolicyPage() {
   const t = useTranslations("privacy");

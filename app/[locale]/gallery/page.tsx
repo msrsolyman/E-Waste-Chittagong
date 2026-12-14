@@ -3,6 +3,8 @@ import Image from "next/image";
 import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 import { getTenantId } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { GalleryClientView, GalleryItemData } from "@/components/gallery-client-view";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import {
@@ -13,6 +15,21 @@ import {
   FileText,
   Sparkles,
 } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const t = await getTranslations({ locale, namespace: "gallery" });
+  return buildPageMetadata({
+    locale,
+    path: "/gallery",
+    title: t("title"),
+    description: t("subtitle"),
+  });
+}
 
 export default async function GalleryPage({
   params,

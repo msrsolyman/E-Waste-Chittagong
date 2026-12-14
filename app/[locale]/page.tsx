@@ -1,9 +1,12 @@
 import * as React from "react";
 import Image from "next/image";
 import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Link } from "@/i18n/routing";
 import { prisma } from "@/lib/prisma";
 import { getTenantProfile } from "@/lib/tenant-server";
+import { buildPageMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 import { ProductCard, ProductCardData } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
 import { OperationsReel } from "@/components/operations-reel";
@@ -20,6 +23,44 @@ import {
   Video,
   MessageSquare,
 } from "lucide-react";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string }>;
+}): Promise<Metadata> {
+  const { locale } = await params;
+  const [tBrand, tHero, profile] = await Promise.all([
+    getTranslations({ locale, namespace: "brand" }),
+    getTranslations({ locale, namespace: "hero" }),
+    getTenantProfile(),
+  ]);
+
+  return buildPageMetadata({
+    locale,
+    path: "",
+    title: `${profile.brandName} | ${tBrand("tagline")}`,
+    description: tHero("subtitle"),
+    absoluteTitle: true,
+    keywords:
+      profile.tenantId === "mst"
+        ? [
+            "MST E Waste Recycling",
+            "E-Waste Recycling Bangladesh",
+            "Computer & Laptop Scrap Exporter",
+            "PCB Motherboard Scrap Chittagong",
+            "Mobile Logic Board & CPU Scrap",
+            "B2B Electronic Scrap Export",
+          ]
+        : [
+            "E-Waste Chittagong",
+            "Electronics Recycling Bangladesh",
+            "Printed Circuit Board Scrap",
+            "B2B E-Waste Exporter",
+            "Chittagong Port Scrap Metal",
+          ],
+  });
+}
 
 export default async function HomePage({
   params,

@@ -63,6 +63,13 @@ export async function middleware(request: NextRequest) {
   requestHeaders.set("x-tenant-id", tenantId);
   requestHeaders.set("x-tenant-preview", isPreviewOverride ? "1" : "0");
 
+  // Forward URL locale segment to RootLayout for accurate <html lang="...">
+  const firstSegment = pathname.split("/")[1] || "";
+  const activeLocale = (routing.locales as readonly string[]).includes(firstSegment)
+    ? firstSegment
+    : routing.defaultLocale;
+  requestHeaders.set("x-app-locale", activeLocale);
+
   // Admin Routes (Completely separate from multilingual public routes & tenant-isolated)
   if (pathname.startsWith("/admin")) {
     requestHeaders.set("x-admin-pathname", pathname);

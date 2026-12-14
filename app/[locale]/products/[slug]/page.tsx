@@ -7,6 +7,64 @@ import { InquiryForm } from "@/components/inquiry-form";
 import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ProductImageGallery } from "@/components/product-image-gallery";
+import { buildPageMetadata } from "@/lib/seo";
+import { getTenantProfile } from "@/lib/tenant-server";
+import type { Metadata } from "next";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ locale: string; slug: string }>;
+}): Promise<Metadata> {
+  const { locale, slug } = await params;
+  const product = await prisma.product.findUnique({
+    where: { slug },
+    include: { category: true },
+  });
+
+  if (!product) {
+    return buildPageMetadata({
+      locale,
+      path: `/products/${slug}`,
+      title: "Product Lot Not Found",
+      description: "Requested electronic scrap commodity lot.",
+      noIndex: true,
+    });
+  }
+
+  let title = product.titleEn;
+  let description = product.shortDescEn;
+  if (locale === "bn") {
+    if (product.titleBn) title = product.titleBn;
+    if (product.shortDescBn) description = product.shortDescBn;
+  } else if (locale === "zh-CN") {
+    if (product.titleZh) title = product.titleZh;
+    if (product.shortDescZh) description = product.shortDescZh;
+  } else if (locale === "ja") {
+    if (product.titleJa) title = product.titleJa;
+    if (product.shortDescJa) description = product.shortDescJa;
+  }
+
+  let firstImage = "/images/products/pcb-motherboards.jpg";
+  try {
+    const parsed = JSON.parse(product.images);
+    if (Array.isArray(parsed) && parsed[0]) firstImage = parsed[0];
+  } catch {}
+
+  return buildPageMetadata({
+    locale,
+    path: `/products/${slug}`,
+    title,
+    description,
+    imageUrl: firstImage,
+    keywords: [
+      title,
+      product.category.nameEn,
+      product.grade || "B2B E-Waste Scrap",
+      product.origin || "Chittagong, Bangladesh",
+    ],
+  });
+}
 
 export default async function ProductDetailPage({
   params,
@@ -14,14 +72,16 @@ export default async function ProductDetailPage({
   params: Promise<{ locale: string; slug: string }>;
 }) {
   const { locale, slug } = await params;
-  const t = await getTranslations({ locale, namespace: "productDetail" });
-
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      category: true,
-    },
-  });
+  const [t, profile, product] = await Promise.all([
+    getTranslations({ locale, namespace: "productDetail" }),
+    getTenantProfile(),
+    prisma.product.findUnique({
+      where: { slug },
+      include: {
+        category: true,
+      },
+    }),
+  ]);
 
   if (!product) {
     notFound();
@@ -56,8 +116,50 @@ export default async function ProductDetailPage({
     if (Array.isArray(parsed) && parsed.length > 0) imagesList = parsed;
   } catch {}
 
+  const baseUrl = profile.siteUrl.replace(/\/+$/, "");
+  const productUrl = `${baseUrl}/${locale}/products/${slug}`;
+  const resolvedImages = imagesList.map((img) =>
+    img.startsWith("http") ? img : `${baseUrl}${img.startsWith("/") ? img : `/${img}`}`
+  );
+  const productJsonLd = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Product",
+        name: title,
+        description: shortDesc,
+        sku: product.slug,
+        category: categoryName,
+        image: resolvedImages,
+        brand: {
+          "@type": "Brand",
+          name: profile.brandName,
+        },
+        url: productUrl,
+        additionalProperty: [
+          ...(product.grade ? [{ "@type": "PropertyValue", name: "Grade", value: product.grade }] : []),
+          ...(product.origin ? [{ "@type": "PropertyValue", name: "Origin", value: product.origin }] : []),
+          ...(product.packaging ? [{ "@type": "PropertyValue", name: "Packaging", value: product.packaging }] : []),
+          ...(product.minOrderQuantity ? [{ "@type": "PropertyValue", name: "Minimum Order Quantity", value: product.minOrderQuantity }] : []),
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Home", item: `${baseUrl}/${locale}` },
+          { "@type": "ListItem", position: 2, name: "Products", item: `${baseUrl}/${locale}/products` },
+          { "@type": "ListItem", position: 3, name: title, item: productUrl },
+        ],
+      },
+    ],
+  };
+
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-10 space-y-12">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productJsonLd) }}
+      />
       {/* Breadcrumb & Back */}
       <div className="flex items-center gap-2 text-xs text-slate-500">
         <Link href="/products" className="hover:text-emerald-600 transition flex items-center gap-1">
