@@ -3,6 +3,7 @@ import Image from "next/image";
 import { prisma } from "@/lib/prisma";
 import { ProductsCatalogueView } from "@/components/products-catalogue-view";
 import { ProductCardData } from "@/components/product-card";
+import { BulkRateCalculator, PricedLotOption } from "@/components/bulk-rate-calculator";
 import { getTranslations } from "next-intl/server";
 import {
   Layers,
@@ -120,8 +121,20 @@ export default async function ProductsPage({
       status: p.status,
       imageUrl,
       images: imagesList,
+      pricePerKg: p.pricePerKg,
+      priceUnit: p.priceUnit,
+      videoUrl: p.videoUrl,
     };
   });
+
+  const pricedLots: PricedLotOption[] = localizedProducts
+    .filter((p): p is ProductCardData & { pricePerKg: number } => typeof p.pricePerKg === "number" && p.pricePerKg > 0)
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      pricePerKg: p.pricePerKg,
+      priceUnit: p.priceUnit,
+    }));
 
   const localizedCategories = rawCategories.map((c) => {
     let name = c.nameEn;
@@ -257,7 +270,12 @@ export default async function ProductsPage({
       </section>
 
       {/* 2. INTERACTIVE PRODUCTS CATALOGUE & MOTION GRID */}
-      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+        {pricedLots.length > 0 && (
+          <ScrollReveal delayMs={60}>
+            <BulkRateCalculator items={pricedLots} />
+          </ScrollReveal>
+        )}
         <ScrollReveal delayMs={100}>
           <ProductsCatalogueView
             products={localizedProducts}

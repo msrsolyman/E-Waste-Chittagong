@@ -69,6 +69,9 @@ model Product {
   origin           String?       // "Chittagong, Bangladesh"
   packaging        String?       // "Jumbo Bags / Palletized / Steel Drums"
   minOrderQuantity String?       // e.g. "1 Metric Ton" or "Negotiable"
+  pricePerKg       Float?        // e.g. 2.86, 1.25, 1.20 (null = Request Quote only)
+  priceUnit        String?       // e.g. "USD / kg · FOB Indicative"
+  videoUrl         String?       // Direct Cloudinary MP4 showcase video URL
   images           String        @default("[]") // JSON stringified array of image URLs
   
   inquiries        InquiryItem[]

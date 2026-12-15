@@ -27,7 +27,10 @@ export function AdminProductForm({ categories }: { categories: Category[] }) {
     origin: "Chittagong, Bangladesh",
     packaging: "1 Metric Ton Super Sacks / Wooden Pallets",
     minOrderQuantity: "1 Metric Ton",
+    pricePerKg: "",
+    priceUnit: "USD/kg",
     imageUrl: "",
+    videoUrl: "",
 
     // Localized fields
     titleEn: "",
@@ -172,17 +175,53 @@ export function AdminProductForm({ categories }: { categories: Category[] }) {
               className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
             />
           </div>
+
+          <div>
+            <label className="block font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+              Indicative FOB Rate (USD/kg)
+            </label>
+            <input
+              type="number"
+              step="0.01"
+              min="0"
+              value={formData.pricePerKg}
+              onChange={(e) => setFormData({ ...formData, pricePerKg: e.target.value })}
+              placeholder="e.g. 2.86 (leave blank to hide)"
+              className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
+
+          <div>
+            <label className="block font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-400 mb-1">
+              Price Unit Label
+            </label>
+            <input
+              type="text"
+              value={formData.priceUnit}
+              onChange={(e) => setFormData({ ...formData, priceUnit: e.target.value })}
+              placeholder="USD/kg"
+              className="w-full p-2.5 rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            />
+          </div>
         </div>
 
         {/* Image / Video Selection via Cloudinary */}
-        <div className="pt-2">
+        <div className="pt-2 space-y-4">
           <MediaUploader
             value={formData.imageUrl}
             onChange={(url) => setFormData({ ...formData, imageUrl: url })}
             folder="products"
-            label="Product Showcase Media (Photo or Video) *"
+            label="Product Primary Photo *"
             required
-            helperText="Drag & drop or browse high-resolution product photo or video"
+            helperText="Drag & drop or browse high-resolution product photo"
+          />
+          <MediaUploader
+            value={formData.videoUrl}
+            onChange={(url) => setFormData({ ...formData, videoUrl: url })}
+            folder="products"
+            label="Stock Inspection Video (Optional)"
+            acceptVideo
+            helperText="Optional short warehouse stock video (MP4/MOV/WebM)"
           />
         </div>
       </div>

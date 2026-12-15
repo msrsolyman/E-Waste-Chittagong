@@ -3,7 +3,7 @@
 import * as React from "react";
 import Image from "next/image";
 import { Link } from "@/i18n/routing";
-import { ArrowUpRight, Eye, MapPin, Package, Scale, Sparkles } from "lucide-react";
+import { ArrowUpRight, Eye, MapPin, Package, Scale, Film } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export interface ProductCardData {
@@ -17,6 +17,9 @@ export interface ProductCardData {
   origin?: string | null;
   packaging?: string | null;
   moq?: string | null;
+  pricePerKg?: number | null;
+  priceUnit?: string | null;
+  videoUrl?: string | null;
   status: string;
   imageUrl?: string;
   images?: string[];
@@ -110,7 +113,22 @@ export function ProductCard({
             {product.shortDesc}
           </p>
 
-          {/* Packaging Spec Tag */}
+          {/* Indicative FOB Rate Badge + Packaging Spec Tag */}
+          {typeof product.pricePerKg === "number" && product.pricePerKg > 0 && (
+            <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-gradient-to-r from-green-950 to-slate-900 text-white border border-lime-500/40 shadow-xs">
+              <div className="flex items-center gap-1.5">
+                <span className="text-sm font-extrabold font-mono text-lime-400">
+                  ${product.pricePerKg.toFixed(2)}
+                </span>
+                <span className="text-[11px] text-slate-300 font-medium">/ kg</span>
+              </div>
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-lime-200/90 flex items-center gap-1">
+                {product.videoUrl && <Film className="w-3 h-3 text-lime-400" />}
+                <span>{product.priceUnit || "Indicative FOB"}</span>
+              </span>
+            </div>
+          )}
+
           {product.packaging && (
             <div className="flex items-center gap-1.5 text-[11px] text-slate-500 dark:text-slate-400 bg-slate-50 dark:bg-slate-800/60 p-2 rounded-xl border border-slate-200/60 dark:border-slate-800">
               <Package className="w-3.5 h-3.5 text-emerald-600 dark:text-emerald-400 shrink-0" />

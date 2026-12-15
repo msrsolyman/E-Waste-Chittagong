@@ -48,6 +48,9 @@ export interface ProductRow {
   origin: string | null;
   packaging: string | null;
   minOrderQuantity: string | null;
+  pricePerKg?: number | null;
+  priceUnit?: string | null;
+  videoUrl?: string | null;
   images: string;
 }
 
@@ -101,7 +104,10 @@ export function AdminProductsTable({
     origin: "Chittagong, Bangladesh",
     packaging: "Jumbo Bags / Palletized Crated",
     minOrderQuantity: "1 Metric Ton",
+    pricePerKg: "",
+    priceUnit: "USD/kg",
     imageUrl: "/images/products/pcb-motherboards.jpg",
+    videoUrl: "",
   });
 
   // Delete Dialog State
@@ -193,7 +199,10 @@ export function AdminProductsTable({
       origin: p.origin || "Chittagong, Bangladesh",
       packaging: p.packaging || "Jumbo Bags / Palletized Crated",
       minOrderQuantity: p.minOrderQuantity || "1 Metric Ton",
+      pricePerKg: p.pricePerKg != null ? String(p.pricePerKg) : "",
+      priceUnit: p.priceUnit || "USD/kg",
       imageUrl: parsedImage,
+      videoUrl: p.videoUrl || "",
     });
     setModalError(null);
     setActiveTab("en");
@@ -230,7 +239,10 @@ export function AdminProductsTable({
       origin: p.origin || "Chittagong, Bangladesh",
       packaging: p.packaging || "Jumbo Bags / Palletized Crated",
       minOrderQuantity: p.minOrderQuantity || "1 Metric Ton",
+      pricePerKg: p.pricePerKg != null ? String(p.pricePerKg) : "",
+      priceUnit: p.priceUnit || "USD/kg",
       imageUrl: parsedImage,
+      videoUrl: p.videoUrl || "",
     });
     setModalError(null);
     setActiveTab("en");
@@ -262,7 +274,10 @@ export function AdminProductsTable({
       origin: "Chittagong, Bangladesh",
       packaging: "Jumbo Bags / Palletized Crated",
       minOrderQuantity: "1 Metric Ton",
+      pricePerKg: "",
+      priceUnit: "USD/kg",
       imageUrl: "",
+      videoUrl: "",
     });
     setModalError(null);
     setActiveTab("en");
@@ -1281,6 +1296,36 @@ export function AdminProductsTable({
                     />
                   </div>
 
+                  {/* Indicative FOB Price per kg */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                      Indicative FOB Rate (USD / kg)
+                    </label>
+                    <input
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={formData.pricePerKg}
+                      onChange={(e) => setFormData({ ...formData, pricePerKg: e.target.value })}
+                      placeholder="e.g. 2.86 (leave blank to hide pricing)"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+
+                  {/* Price Unit */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-slate-700 dark:text-slate-300 uppercase tracking-wider mb-1">
+                      Price Unit Label
+                    </label>
+                    <input
+                      type="text"
+                      value={formData.priceUnit}
+                      onChange={(e) => setFormData({ ...formData, priceUnit: e.target.value })}
+                      placeholder="USD/kg"
+                      className="w-full px-3 py-2 text-xs rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-950 text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                    />
+                  </div>
+
                   {/* Featured Toggle */}
                   <div className="sm:col-span-2 pt-2 border-t border-slate-100 dark:border-slate-800 flex items-center gap-3">
                     <label className="flex items-center gap-2 cursor-pointer select-none">
@@ -1306,10 +1351,27 @@ export function AdminProductsTable({
                     value={formData.imageUrl}
                     onChange={(url) => setFormData({ ...formData, imageUrl: url })}
                     folder="products"
-                    label="Product Showcase Photography / Video"
+                    label="Primary Product Showcase Photography"
                     acceptVideo
                     helperText="Upload high-res photos (JPG, PNG, WebP) or video (MP4, WebM)"
                   />
+                  <MediaUploader
+                    value={formData.videoUrl}
+                    onChange={(url) => setFormData({ ...formData, videoUrl: url })}
+                    folder="products"
+                    label="Stock Inspection Video (Optional)"
+                    acceptVideo
+                    helperText="Optional MP4 stock inspection clip shown inside the product gallery"
+                  />
+                  {formData.videoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setFormData({ ...formData, videoUrl: "" })}
+                      className="text-xs font-semibold text-red-600 hover:text-red-700 underline"
+                    >
+                      Remove attached video
+                    </button>
+                  )}
                 </div>
               )}
 

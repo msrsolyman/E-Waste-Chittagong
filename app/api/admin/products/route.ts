@@ -20,6 +20,9 @@ export async function POST(req: NextRequest) {
       origin,
       packaging,
       minOrderQuantity,
+      pricePerKg,
+      priceUnit,
+      videoUrl,
       shortDescEn,
       shortDescBn,
       shortDescZh,
@@ -67,6 +70,14 @@ export async function POST(req: NextRequest) {
         origin: origin || "Chittagong, Bangladesh",
         packaging: packaging || null,
         minOrderQuantity: minOrderQuantity || null,
+        pricePerKg:
+          pricePerKg !== undefined && pricePerKg !== null && String(pricePerKg).trim() !== ""
+            ? Number.isFinite(Number(pricePerKg))
+              ? Number(pricePerKg)
+              : null
+            : null,
+        priceUnit: priceUnit || "USD/kg",
+        videoUrl: videoUrl ? String(videoUrl).trim() || null : null,
         images: JSON.stringify(imageUrl ? [imageUrl] : ["/images/products/pcb-motherboards.jpg"]),
       },
     });
@@ -108,6 +119,9 @@ export async function PUT(req: NextRequest) {
       origin,
       packaging,
       minOrderQuantity,
+      pricePerKg,
+      priceUnit,
+      videoUrl,
       shortDescEn,
       shortDescBn,
       shortDescZh,
@@ -137,6 +151,18 @@ export async function PUT(req: NextRequest) {
     if (origin !== undefined) updateData.origin = origin;
     if (packaging !== undefined) updateData.packaging = packaging;
     if (minOrderQuantity !== undefined) updateData.minOrderQuantity = minOrderQuantity;
+    if (pricePerKg !== undefined) {
+      if (pricePerKg === null || String(pricePerKg).trim() === "") {
+        updateData.pricePerKg = null;
+      } else {
+        const parsed = Number(pricePerKg);
+        updateData.pricePerKg = Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+      }
+    }
+    if (priceUnit !== undefined) updateData.priceUnit = priceUnit || "USD/kg";
+    if (videoUrl !== undefined) {
+      updateData.videoUrl = videoUrl ? String(videoUrl).trim() || null : null;
+    }
     if (shortDescEn !== undefined) updateData.shortDescEn = shortDescEn;
     if (shortDescBn !== undefined) updateData.shortDescBn = shortDescBn;
     if (shortDescZh !== undefined) updateData.shortDescZh = shortDescZh;

@@ -9,7 +9,8 @@ import { buildPageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import { ProductCard, ProductCardData } from "@/components/product-card";
 import { SectionHeading } from "@/components/section-heading";
-import { OperationsReel } from "@/components/operations-reel";
+import { OperationsReel, ReelItem } from "@/components/operations-reel";
+import { BulkRateCalculator, PricedLotOption } from "@/components/bulk-rate-calculator";
 import { ScrollReveal } from "@/components/scroll-reveal";
 import {
   ArrowRight,
@@ -71,8 +72,8 @@ export default async function HomePage({
   const profile = await getTenantProfile();
   const isMst = profile.tenantId === "mst";
 
-  // Fetch featured published products + (for MST) any uploaded gallery videos
-  const [products, mstGalleryItems] = await Promise.all([
+  // Fetch featured published products + (for MST) gallery videos & hero banner
+  const [products, mstGalleryItems, heroBannerSetting] = await Promise.all([
     prisma.product.findMany({
       where: {
         status: "PUBLISHED",
@@ -85,11 +86,40 @@ export default async function HomePage({
     }),
     isMst
       ? prisma.galleryItem.findMany({
-          take: 6,
           orderBy: { createdAt: "desc" },
         })
       : Promise.resolve([]),
+    isMst
+      ? prisma.companySetting.findUnique({
+          where: { key: "hero_banner" },
+        })
+      : Promise.resolve(null),
   ]);
+
+  let heroBannerUrl = "/images/products/facility-dismantling.jpg";
+  if (heroBannerSetting?.value) {
+    try {
+      const parsed = JSON.parse(heroBannerSetting.value);
+      if (parsed.url) heroBannerUrl = parsed.url;
+    } catch {}
+  }
+
+  const mstReelItems: ReelItem[] = mstGalleryItems
+    .filter((g) => /\.(mp4|mov|webm)(\?.*)?$/i.test(g.imageUrl))
+    .map((g) => ({
+      id: g.id,
+      type: "video",
+      title: g.titleEn,
+      titleBn: g.titleBn || g.titleEn,
+      titleZh: g.titleZh || undefined,
+      titleJa: g.titleJa || undefined,
+      subtitle: g.caption || g.titleEn,
+      subtitleBn: g.titleBn || g.caption || g.titleEn,
+      mediaUrl: g.imageUrl,
+      posterUrl: g.imageUrl.replace(/\.(mp4|mov|webm)(\?.*)?$/i, ".jpg"),
+      tag: g.category || "VERIFIED STOCK",
+      tagBn: "যাচাইকৃত স্টক",
+    }));
 
   // Map to localized card data
   const localizedProducts: ProductCardData[] = products.map((p) => {
@@ -129,6 +159,9 @@ export default async function HomePage({
       moq: p.minOrderQuantity,
       status: p.status,
       imageUrl,
+      pricePerKg: p.pricePerKg,
+      priceUnit: p.priceUnit,
+      videoUrl: p.videoUrl,
     };
   });
 
@@ -139,6 +172,8 @@ export default async function HomePage({
       localizedProducts={localizedProducts}
       isMst={isMst}
       mstHasGallery={mstHasGallery}
+      mstReelItems={mstReelItems}
+      heroBannerUrl={heroBannerUrl}
       whatsappUrl={profile.whatsappUrl}
       brandName={profile.brandName}
     />
@@ -149,12 +184,16 @@ function HomeView({
   localizedProducts,
   isMst,
   mstHasGallery,
+  mstReelItems,
+  heroBannerUrl,
   whatsappUrl,
   brandName,
 }: {
   localizedProducts: ProductCardData[];
   isMst: boolean;
   mstHasGallery: boolean;
+  mstReelItems: ReelItem[];
+  heroBannerUrl: string;
   whatsappUrl: string;
   brandName: string;
 }) {
@@ -163,6 +202,14 @@ function HomeView({
   const tProducts = useTranslations("products");
   const tProcess = useTranslations("process");
   const tNav = useTranslations("nav");
+  const pricedLots: PricedLotOption[] = localizedProducts
+    .filter((p): p is ProductCardData & { pricePerKg: number } => typeof p.pricePerKg === "number" && p.pricePerKg > 0)
+    .map((p) => ({
+      slug: p.slug,
+      title: p.title,
+      pricePerKg: p.pricePerKg,
+      priceUnit: p.priceUnit,
+    }));
 
   return (
     <div className="space-y-16 lg:space-y-24 pb-20">
@@ -257,18 +304,19 @@ function HomeView({
                 <Image
                   src={
                     isMst
-                      ? "/images/products/facility-dismantling.jpg"
+                      ? heroBannerUrl
                       : "/images/products/pcb-motherboards.jpg"
                   }
                   alt={
                     isMst
-                      ? "MST E Waste Recycling Electronics Dismantling & Material Segregation"
+                      ? "MST E Waste Recycling Verified Yard Stock & Electronics Dismantling"
                       : "Industrial Electronic Circuit Scrap Sorting in Chittagong"
                   }
                   fill
                   priority
                   sizes="(max-width: 1024px) 100vw, 45vw"
                   className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]"
+                  unoptimized={isMst && heroBannerUrl.startsWith("http")}
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-slate-950/75 via-transparent to-transparent pointer-events-none" />
 
@@ -390,12 +438,22 @@ function HomeView({
             </ScrollReveal>
           ))}
         </div>
+
+        {pricedLots.length > 0 && (
+          <ScrollReveal delayMs={120}>
+            <BulkRateCalculator items={pricedLots} />
+          </ScrollReveal>
+        )}
       </section>
 
-      {/* 4. LIVE OPERATIONS VIDEO REEL (EWC uses its verified reel; MST shows its clean inspection invitation until MST uploads videos) */}
+      {/* 4. LIVE OPERATIONS VIDEO REEL (EWC uses its verified reel; MST showcases its real warehouse video reels once uploaded) */}
       {!isMst ? (
         <ScrollReveal delayMs={60}>
           <OperationsReel />
+        </ScrollReveal>
+      ) : mstReelItems.length > 0 ? (
+        <ScrollReveal delayMs={60}>
+          <OperationsReel items={mstReelItems} />
         </ScrollReveal>
       ) : (
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">

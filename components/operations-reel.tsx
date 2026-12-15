@@ -25,7 +25,7 @@ import { SectionHeading } from "@/components/section-heading";
 import { useTenant } from "@/components/tenant-provider";
 import { buildWhatsappUrl } from "@/lib/tenant";
 
-interface ReelItem {
+export interface ReelItem {
   id: string;
   type: "video" | "image";
   title: string;
@@ -43,7 +43,7 @@ interface ReelItem {
   tagBn: string;
 }
 
-export function OperationsReel() {
+export function OperationsReel({ items }: { items?: ReelItem[] }) {
   const t = useTranslations("operationsReel");
   const locale = useLocale();
   const tenant = useTenant();
@@ -66,7 +66,7 @@ export function OperationsReel() {
   const containerRef = React.useRef<HTMLDivElement>(null);
   const controlsTimeoutRef = React.useRef<NodeJS.Timeout | null>(null);
 
-  const reelItems: ReelItem[] = [
+  const defaultReelItems: ReelItem[] = [
     {
       id: "reel-facility-walkthrough-64s",
       type: "video",
@@ -178,6 +178,8 @@ export function OperationsReel() {
       tagBn: "বন্দর সরবরাহ",
     },
   ];
+
+  const reelItems = items && items.length > 0 ? items : defaultReelItems;
 
   const activeVideo = activeVideoIndex !== null ? reelItems[activeVideoIndex] : null;
 
@@ -322,8 +324,12 @@ export function OperationsReel() {
         </Link>
       </div>
 
-      {/* 4 Video Reel Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+      {/* Video Reel Cards */}
+      <div
+        className={`grid grid-cols-1 sm:grid-cols-2 ${
+          reelItems.length === 3 ? "lg:grid-cols-3" : "lg:grid-cols-4"
+        } gap-6`}
+      >
         {reelItems.map((item, index) => (
           <div
             key={item.id}

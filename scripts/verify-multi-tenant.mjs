@@ -44,23 +44,32 @@ async function verifyDatabases() {
       ewc.user.findMany({ select: { email: true, role: true } }),
     ]);
 
-    const [mstInq, mstGal, mstProd, mstUsers] = await Promise.all([
+    const [mstInq, mstGal, mstProd, mstPublishedProd, mstUsers] = await Promise.all([
       mst.inquiry.count(),
       mst.galleryItem.count(),
       mst.product.count(),
+      mst.product.count({ where: { status: "PUBLISHED" } }),
       mst.user.findMany({ select: { email: true, role: true } }),
     ]);
 
     console.log("DB1 (neondb / EWC):", { ewcInq, ewcGal, ewcProd, ewcUsers });
-    console.log("DB2 (mst_ewaste_db / MST):", { mstInq, mstGal, mstProd, mstUsers });
+    console.log("DB2 (mst_ewaste_db / MST):", {
+      mstInq,
+      mstGal,
+      mstProd,
+      mstPublishedProd,
+      mstUsers,
+    });
 
-    if (ewcInq < 190 || ewcGal < 60) {
-      throw new Error("EWC data count check failed — unexpected loss!");
+    if (ewcInq < 204 || ewcGal !== 63) {
+      throw new Error(`EWC data count check failed — unexpected loss! ewcInq=${ewcInq}, ewcGal=${ewcGal}`);
     }
-    if (mstInq !== 0 || mstGal !== 0 || mstProd < 4) {
-      throw new Error("MST DB isolation check failed!");
+    if (mstInq !== 0 || mstGal !== 18 || mstPublishedProd !== 3) {
+      throw new Error(
+        `MST DB isolation/media check failed! mstInq=${mstInq}, mstGal=${mstGal}, mstPublishedProd=${mstPublishedProd}`
+      );
     }
-    console.log("✅ Database Isolation Check PASSED.");
+    console.log("✅ Database Isolation, 3 MST Priced Products, and 18 Verified Gallery Items Check PASSED.");
   } finally {
     await ewc.$disconnect();
     await mst.$disconnect();
@@ -82,11 +91,14 @@ async function verifyHttp(baseHttpUrl) {
     !ewcHtml.includes("E-Waste Chittagong") ||
     !ewcHtml.includes(ewcPixel) ||
     !ewcHtml.includes("/brand/logo.png") ||
+    !ewcHtml.includes("8801352328093") ||
+    ewcHtml.includes("8801352328094") ||
+    ewcHtml.includes("$2.86") ||
     ewcHtml.includes("metaCapiAccessToken")
   ) {
-    throw new Error("EWC host verification or secret-redaction check failed!");
+    throw new Error("EWC host verification, phone isolation, or secret-redaction check failed!");
   }
-  console.log(`✅ EWC host (/en) renders E-Waste Chittagong + EWC Pixel (${ewcPixel}) + zero secret leak.`);
+  console.log(`✅ EWC host (/en) renders E-Waste Chittagong + phone +8801352328093 + EWC Pixel (${ewcPixel}) + zero MST leakage.`);
 
   // 2. MST host (mstewaste.com & www.mstewaste.com)
   const mstRes = await fetch(`${baseHttpUrl}/en`, {
@@ -98,16 +110,18 @@ async function verifyHttp(baseHttpUrl) {
     !mstHtml.includes("MST E Waste Recycling") ||
     !mstHtml.includes("/brand/mst-logo.png") ||
     !mstHtml.includes("https://www.mstewaste.com") ||
+    !mstHtml.includes("8801352328094") ||
+    !mstHtml.includes("$2.86") ||
+    mstHtml.includes("8801352328093") ||
     mstHtml.includes(ewcPixel) ||
     mstHtml.includes("2420576645414960") ||
     mstHtml.includes("metaCapiAccessToken")
   ) {
     throw new Error(
-      `MST host verification failed! hasTenant=${mstHtml.includes('data-tenant="mst"')}, hasBrand=${mstHtml.includes("MST E Waste Recycling")}, hasLogo=${mstHtml.includes("/brand/mst-logo.png")}, leakedPixel=${mstHtml.includes(ewcPixel)}`
+      `MST host verification failed! hasTenant=${mstHtml.includes('data-tenant="mst"')}, hasBrand=${mstHtml.includes("MST E Waste Recycling")}, hasLogo=${mstHtml.includes("/brand/mst-logo.png")}, hasPhone=${mstHtml.includes("8801352328094")}, hasPrice=${mstHtml.includes("$2.86")}, leakedEwcPhone=${mstHtml.includes("8801352328093")}, leakedPixel=${mstHtml.includes(ewcPixel)}`
     );
   }
-  console.log("✅ MST host (www.mstewaste.com/en) renders MST E Waste Recycling + MST logo + canonical https://www.mstewaste.com + NO EWC pixel leak.");
-  console.log("✅ MST host (/en) renders MST E Waste Recycling + MST logo + NO EWC pixel leak.");
+  console.log("✅ MST host (www.mstewaste.com/en) renders MST E Waste Recycling + +8801352328094 + $2.86/kg pricing + MST logo + NO EWC leak.");
 
   // 3. Preview query ?site=mst on EWC host
   const previewRes = await fetch(`${baseHttpUrl}/en?site=mst`, {

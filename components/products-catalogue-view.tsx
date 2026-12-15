@@ -17,8 +17,12 @@ import {
   Sparkles,
   ExternalLink,
   Layers,
+  MessageSquare,
+  DollarSign,
 } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useTenant } from "@/components/tenant-provider";
+import { buildWhatsappUrl } from "@/lib/tenant";
 
 interface CategoryOption {
   id: string;
@@ -34,6 +38,7 @@ export function ProductsCatalogueView({
   categories: CategoryOption[];
 }) {
   const t = useTranslations("products");
+  const tenant = useTenant();
   const [selectedCategory, setSelectedCategory] = React.useState<string>("ALL");
   const [searchQuery, setSearchQuery] = React.useState<string>("");
   const [activeModalProduct, setActiveModalProduct] = React.useState<ProductCardData | null>(null);
@@ -246,8 +251,15 @@ export function ProductsCatalogueView({
                 />
                 <div className="absolute top-3 left-3 px-3 py-1.5 rounded-xl bg-slate-950/85 backdrop-blur-md text-white text-xs font-semibold flex items-center gap-2 border border-white/10 shadow-md">
                   <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                  <span>Verified Chittagong Inventory</span>
+                  <span>{tenant.brandName} Inventory</span>
                 </div>
+                {typeof activeModalProduct.pricePerKg === "number" &&
+                  activeModalProduct.pricePerKg > 0 && (
+                    <div className="absolute top-3 right-3 px-3 py-1.5 rounded-xl bg-lime-500 text-slate-950 text-xs font-extrabold font-mono flex items-center gap-1 shadow-lg">
+                      <DollarSign className="w-3.5 h-3.5" />
+                      <span>${activeModalProduct.pricePerKg.toFixed(2)} / kg</span>
+                    </div>
+                  )}
               </div>
 
               {/* Multi-angle Thumbnail Strip if available */}
@@ -334,7 +346,7 @@ export function ProductsCatalogueView({
                 <ExternalLink className="w-3.5 h-3.5" />
               </Link>
 
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <button
                   type="button"
                   onClick={handleCloseQuickSpecs}
@@ -342,6 +354,22 @@ export function ProductsCatalogueView({
                 >
                   {t("closeQuickSpecs")}
                 </button>
+
+                {typeof activeModalProduct.pricePerKg === "number" &&
+                  activeModalProduct.pricePerKg > 0 && (
+                    <a
+                      href={buildWhatsappUrl(
+                        tenant.phoneRaw,
+                        `Hello ${tenant.brandName}, I want to lock the $${activeModalProduct.pricePerKg.toFixed(2)}/kg FOB rate for ${activeModalProduct.title}.`
+                      )}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-green-800 hover:bg-green-900 text-lime-200 font-bold text-xs transition"
+                    >
+                      <MessageSquare className="w-3.5 h-3.5" />
+                      <span>Lock ${activeModalProduct.pricePerKg.toFixed(2)}/kg</span>
+                    </a>
+                  )}
 
                 <Link
                   href={`/inquiry?product=${encodeURIComponent(activeModalProduct.slug)}`}

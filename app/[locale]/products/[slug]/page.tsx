@@ -7,6 +7,7 @@ import { InquiryForm } from "@/components/inquiry-form";
 import { ArrowLeft, ShieldCheck, FileText } from "lucide-react";
 import { getTranslations } from "next-intl/server";
 import { ProductImageGallery } from "@/components/product-image-gallery";
+import { BulkRateCalculator } from "@/components/bulk-rate-calculator";
 import { buildPageMetadata } from "@/lib/seo";
 import { getTenantProfile } from "@/lib/tenant-server";
 import type { Metadata } from "next";
@@ -136,6 +137,24 @@ export default async function ProductDetailPage({
           name: profile.brandName,
         },
         url: productUrl,
+        ...(product.pricePerKg && product.pricePerKg > 0
+          ? {
+              offers: {
+                "@type": "Offer",
+                price: product.pricePerKg.toFixed(2),
+                priceCurrency: "USD",
+                availability: "https://schema.org/InStock",
+                priceSpecification: {
+                  "@type": "UnitPriceSpecification",
+                  price: product.pricePerKg.toFixed(2),
+                  priceCurrency: "USD",
+                  unitCode: "KGM",
+                  unitText: product.priceUnit || "USD/kg",
+                },
+                url: productUrl,
+              },
+            }
+          : {}),
         additionalProperty: [
           ...(product.grade ? [{ "@type": "PropertyValue", name: "Grade", value: product.grade }] : []),
           ...(product.origin ? [{ "@type": "PropertyValue", name: "Origin", value: product.origin }] : []),
@@ -176,6 +195,7 @@ export default async function ProductDetailPage({
         <div className="lg:col-span-5 space-y-4">
           <ProductImageGallery
             images={imagesList}
+            videoUrl={product.videoUrl}
             title={title}
             verifiedText={t("verifiedGuaranteeTitle")}
           />
@@ -248,8 +268,30 @@ export default async function ProductDetailPage({
                   {product.minOrderQuantity || "1 Metric Ton (Trial Available)"}
                 </dd>
               </div>
+              {typeof product.pricePerKg === "number" && product.pricePerKg > 0 && (
+                <div className="px-5 py-3.5 grid grid-cols-3 gap-2 bg-emerald-50/60 dark:bg-emerald-950/30 transition">
+                  <dt className="text-emerald-700 dark:text-emerald-400 font-semibold">Indicative FOB Rate</dt>
+                  <dd className="col-span-2 text-emerald-900 dark:text-emerald-200 font-extrabold font-mono">
+                    ${product.pricePerKg.toFixed(2)} / kg ({product.priceUnit || "USD/kg"})
+                  </dd>
+                </div>
+              )}
             </dl>
           </div>
+
+          {typeof product.pricePerKg === "number" && product.pricePerKg > 0 && (
+            <BulkRateCalculator
+              items={[
+                {
+                  slug: product.slug,
+                  title,
+                  pricePerKg: product.pricePerKg,
+                  priceUnit: product.priceUnit,
+                },
+              ]}
+              defaultSlug={product.slug}
+            />
+          )}
 
           {/* Full Description */}
           <div className="space-y-2.5 p-6 rounded-2xl bg-slate-50/70 dark:bg-slate-900/50 border border-slate-200/60 dark:border-slate-800">
